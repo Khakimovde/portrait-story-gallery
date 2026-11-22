@@ -1,0 +1,15 @@
+[
+  {"capability":"code","source":"github Khakimovde/portrait-page-reimagined","outcome":"migrate","status":"done","next_action":"none"},
+  {"capability":"schema","source":"drizzle/migrations (3 files)","outcome":"migrate","status":"done","next_action":"none"},
+  {"capability":"records","source":"old Lovable Cloud database (accounts, events, withdrawals, referrals, roles, bonus, mining)","outcome":"migrate","status":"pending","next_action":"user exports per-table CSV from the old project"},
+  {"capability":"auth identities","source":"Telegram initData (no email/password users)","outcome":"migrate","status":"done","next_action":"none - identity is Telegram ID, carried by lootzy_accounts records"},
+  {"capability":"authorization","source":"lootzy_roles + hardcoded admin Telegram ID","outcome":"migrate","status":"done","next_action":"none"},
+  {"capability":"uploaded file bytes","source":"6 CDN images","outcome":"migrate","status":"done","next_action":"none"},
+  {"capability":"telegram bot connector","source":"Lovable Telegram connector (@Lootzy_enbot)","outcome":"preserve","status":"pending","next_action":"link Telegram connection to this project"},
+  {"capability":"public endpoints","source":"/api/public/lootzy, /api/public/telegram/webhook","outcome":"preserve","status":"done","next_action":"none"},
+  {"capability":"webhooks","source":"Telegram setWebhook -> old project URL","outcome":"cutover","status":"pending","next_action":"after data import and publish, move webhook to this project's URL"},
+  {"capability":"static mini app API URL","source":"scripts/api-url.mjs -> portrait-page-reimagined.lovable.app","outcome":"cutover","status":"pending","next_action":"after data import and publish, point at this project's published URL and rebuild dist"},
+  {"capability":"schedules","source":"none detected","outcome":"none","status":"done","next_action":"none"},
+  {"capability":"secrets","source":"TELEGRAM_API_KEY, LOVABLE_API_KEY via connector","outcome":"preserve","status":"pending","next_action":"provided by linking the Telegram connector"},
+  {"capability":"verification","source":"88 unit tests","outcome":"verify","status":"partial","next_action":"real signed Telegram launch"}
+]

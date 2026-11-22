@@ -1,10 +1,3 @@
-/*
- * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
- * - Keep every @import in this top block, above @theme and the rest of the file. Install an
- *   npm package before @importing its CSS. Never @import a remote URL (web fonts, CDN CSS): the
- *   build resolves @import from the filesystem. Load those with a <link> in the head() of
- *   src/routes/__root.tsx and name the family in a --font-* token in @theme inline below.
- */
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
@@ -13,10 +6,6 @@
 
 /*
  * Design system definition.
- *
- * The design lives in this file: oklch color tokens on the shadcn variables
- * (--background, --foreground, --primary, --secondary, --muted, --accent, ...) plus
- * new tokens as needed, font tokens, and custom styles and animations.
  *
  * The @theme inline block maps CSS custom properties to Tailwind utility
  * classes (e.g. --color-primary -> bg-primary, text-primary).
@@ -149,7 +138,71 @@
   }
 
   body {
+    font-family: "Nunito", system-ui;
     background-color: var(--color-background);
     color: var(--color-foreground);
   }
 }
+
+:root{
+  --app-bg: var(--background);
+  --app-deep: var(--background);
+  --app-card: var(--card);
+  --app-line: var(--border);
+  --app-blue: oklch(0.6 0.2 258);
+  --app-red: oklch(0.6 0.23 25);
+  --app-green: oklch(0.72 0.19 150);
+  --app-gold: oklch(0.83 0.16 85);
+  --mining-surface: oklch(0.94 0.04 165);
+  --mining-ink: oklch(0.32 0.08 165);
+  --mining-border: oklch(0.74 0.1 165);
+  --bonus-surface: oklch(0.95 0.045 350);
+  --bonus-ink: oklch(0.3 0.1 350);
+  --bonus-accent: oklch(0.5 0.21 350);
+  --bonus-border: oklch(0.8 0.12 350);
+  --bonus-shadow: 0 4px 14px oklch(0.5 0.16 350 / 12%);
+}
+@layer components{
+  .mining-banner,.mining-banner:hover{background:var(--mining-surface);color:var(--mining-ink);border:1px solid var(--mining-border);border-left:5px solid var(--app-green)}
+  .bonus-round-banner{background:var(--bonus-surface);color:var(--bonus-ink);border:1px solid var(--bonus-border);border-left:5px solid var(--bonus-accent);box-shadow:var(--bonus-shadow)}
+  .bonus-round-banner:hover{background:var(--bonus-surface);color:var(--bonus-ink)}
+  .bonus-round-label{color:var(--bonus-accent)}
+  .bonus-round-cta{border-top:1px solid var(--bonus-border);padding-top:0.625rem;color:var(--bonus-accent)}
+  .app-shell{background:var(--background);color:var(--foreground);min-height:100dvh}
+  .app-light{background:var(--background);color:var(--foreground)}
+  .glass{background:var(--app-card);border:1px solid var(--app-line)}
+  .lcard{background:oklch(1 0 0);border-radius:1rem;box-shadow:0 2px 10px oklch(0.4 0.1 260 / 12%)}
+  .btn-red{background:linear-gradient(180deg,oklch(0.68 0.23 25),oklch(0.55 0.23 25));color:oklch(1 0 0);box-shadow:0 6px 20px oklch(0.6 0.23 25 / 50%)}
+  .btn-blue{background:linear-gradient(180deg,oklch(0.65 0.2 255),oklch(0.5 0.22 260));color:oklch(1 0 0)}
+  .btn-green{background:linear-gradient(180deg,oklch(0.75 0.19 150),oklch(0.6 0.18 150));color:oklch(1 0 0)}
+  .mega-card{background:linear-gradient(180deg,oklch(0.99 0.015 30),oklch(1 0 0));border:2px solid oklch(0.82 0.14 25);box-shadow:0 8px 24px oklch(0.5 0.16 25 / 16%)}
+  .mega-title{font-family:"Baloo 2",system-ui;font-weight:800;letter-spacing:0.01em;text-shadow:0 2px 0 oklch(0.34 0.18 18 / 85%)}
+  .mega-prize-1{background:linear-gradient(135deg,oklch(0.96 0.08 90),oklch(0.92 0.09 80));border:2px solid oklch(0.8 0.16 82)}
+  .mega-prize-2{background:linear-gradient(135deg,oklch(0.96 0.015 250),oklch(0.92 0.02 250));border:2px solid oklch(0.78 0.04 250)}
+  .mega-prize-3{background:linear-gradient(135deg,oklch(0.95 0.06 55),oklch(0.91 0.07 48));border:2px solid oklch(0.74 0.13 50)}
+  .watch-card{background:linear-gradient(120deg,oklch(0.55 0.22 260),oklch(0.45 0.2 265));color:oklch(1 0 0)}
+  .burst{background:radial-gradient(circle,oklch(0.7 0.22 40 / 70%),oklch(0.45 0.2 20 / 30%) 45%,transparent 70%)}
+  .title-logo{font-family:"Baloo 2",system-ui;font-weight:800;color:oklch(1 0 0);text-shadow:0 3px 0 oklch(0.45 0.2 260),0 6px 12px oklch(0.2 0.1 260 / 60%)}
+  .k-red{color:oklch(0.62 0.23 25)} .k-blue{color:oklch(0.6 0.2 255)} .k-purple{color:oklch(0.6 0.24 305)}
+  .k-gold{color:oklch(0.8 0.16 80)} .k-green{color:oklch(0.68 0.2 145)} .k-orange{color:oklch(0.72 0.18 55)}
+  .k-pink{color:oklch(0.68 0.24 350)} .k-black{color:oklch(0.35 0.02 260)}
+  .c-red{filter:none} .c-blue{filter:hue-rotate(215deg) saturate(1.2)} .c-purple{filter:hue-rotate(270deg)}
+  .c-gold{filter:hue-rotate(45deg) saturate(1.3) brightness(1.1)} .c-green{filter:hue-rotate(115deg)}
+  .c-orange{filter:hue-rotate(25deg) saturate(1.2)} .c-pink{filter:hue-rotate(320deg) saturate(1.3)} .c-black{filter:grayscale(1) brightness(.5)}
+  .bg-red-soft{background:oklch(0.92 0.06 20)} .bg-blue-soft{background:oklch(0.92 0.05 245)} .bg-purple-soft{background:oklch(0.9 0.07 305)}
+  .bg-gold-soft{background:oklch(0.94 0.07 90)} .bg-green-soft{background:oklch(0.92 0.07 145)} .bg-orange-soft{background:oklch(0.93 0.06 60)}
+  .bg-pink-soft{background:oklch(0.92 0.07 350)} .bg-black-soft{background:oklch(0.85 0.01 260)}
+  .txt-pos{color:oklch(0.65 0.18 150)} .txt-neg{color:oklch(0.6 0.22 25)} .txt-gold{color:var(--app-gold)}
+  .progress{background:oklch(0.88 0.02 250)} .progress>i{display:block;height:100%;border-radius:9999px;background:var(--app-green)}
+}
+/* Unlayered on purpose: beats the ghost button's hover/focus utilities so the
+   banner keeps its red look in every state. */
+.mega-banner,.mega-banner:hover,.mega-banner:focus,.mega-banner:focus-visible,.mega-banner:active,.mega-banner[aria-expanded="true"]{background:linear-gradient(135deg,oklch(0.62 0.24 24),oklch(0.47 0.23 18));color:oklch(1 0 0);border:3px solid oklch(0.84 0.16 85);border-bottom-width:6px;box-shadow:0 10px 24px oklch(0.5 0.22 22 / 42%)}
+.mega-banner .mega-title{text-shadow:0 2px 0 oklch(0.34 0.18 18 / 85%)}
+@keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+.shake{animation:shake .25s infinite}
+@keyframes pop{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
+.pop{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+
+html,body{background:var(--background);overscroll-behavior-y:none}
+@media(prefers-reduced-motion:reduce){.shake,.pop{animation:none}}

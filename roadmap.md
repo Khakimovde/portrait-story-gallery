@@ -1,0 +1,47 @@
+# Requested changes
+- [x] Prepare a portable source ZIP with local image copies, database migration files, timer code, file checksums and an Uzbek migration guide; actual full database export and Storage downloads must be obtained through Lovable's export/Storage screens.
+- [x] Mark the tournament as fairly completed and show the three winners with supplied photos, Telegram IDs, places and prizes; 88 tests passed and mobile rendering, image loading and collapsing checked.
+- [x] Removed the wallet manager-payment warning; 6 regression checks passed; static dist built with npm install --legacy-peer-deps and npm run build, ZIP entries/assets/API address inspected. Real signed Telegram flow remains unverified.
+- [x] Add visible Mining purchase promotion with fixed 15-hour countdown, exact case bonuses, details and admin contact; 16 tests passed and isolated desktop/mobile UI checked; rewards remain admin-issued, real Telegram flow unverified.
+- [x] Replace Pink omad with admin-activated 50,000/100,000 UZS Mining, fixed-at-start exchange rate and atomic 48-hour triple payout; database rollback test and UI confirmation checked.
+- [x] Persist withdrawal queue numbers and seven-day deadlines for 124 existing open and all new requests; 76 tests passed.
+- [ ] Verify Mining activation and payout through real Telegram UI — requires a real signed Telegram launch unavailable in this session.
+- [x] Previous Pink bonus rounds superseded by Mining; historical results and prizes preserved.
+- [x] Link Profile Support to @Lootzy_help.
+- [x] Configure local npm run build for static dist/index.html and bundled assets while preserving managed Cloud builds; build target tests passed, final static output not manually built.
+- [x] Correct ad progress to count only verified reports and show pending reports separately; verified key granting remains blocked on provider confirmation setup below.
+- [x] Fix false missing-data error after successful Telegram account/role writes; reproduced failure and passed all 34 regression tests.
+- [x] Keep four cases and define exact ad/referral key rules; disable unverified reward grants.
+- [x] Verify Telegram signatures for display identity; block normal browser entry.
+- [x] Use @Lootzy_enbot Main Mini App referral links.
+- [x] Add separate Vite static-hosting configuration and upload instructions without a Node server.
+- [x] Test reward rules, forged launch rejection and browser entry screen.
+- [x] Add Telegram-only admin access for ID 5326022510 with secure persistent accounts and grants.
+- [x] Add daily statistics, user search/details, and withdrawal approval/rejection/payment workflow.
+- [x] Verify forged-request rejection, every admin action's role gate, grant UI flow and database function permissions.
+- [ ] Verify real admin grants, case balances and withdrawal reservation/refund end-to-end — needs a real signed Telegram launch; mocked UI checks do not verify persistence.
+- [ ] Real Telegram launch verification — needs Main Mini App HTTPS URL configured in BotFather and a real signed launch.
+- [ ] Verified ad completion / tenth-ad red key — needs configured provider confirmation: Monetag postback setup and secure per-show correlation; Onclicka authenticated completion/correlation contract is undocumented. Browser promises cannot authorize spendable keys.- [x] Bot /start with mandatory @Lootzy_en subscription check, then main menu (Boshlash mini app, Kanal, Support, To'lovlar kanali).
+- [x] Referral links open the bot; referral counts only after the friend subscribes and confirms.
+- [x] Bot messages on withdrawal request, approval, rejection and payment.
+- [x] Hosted mini app now reads this project's server (portrait-of-a-page.lovable.app) so referral counts appear; ready ZIP built.
+- [x] Repointed this copy's data source and the bot's Start button at its own address (portrait-page-reimagined.lovable.app); 79 tests passed.
+- [x] Rebuilt drizzle/migrations/0001_migration.sql from the copy's live database after the remix dropped it; 79 tests passed.
+- [x] Linked Telegram connection to this copy, moved bot webhook and menu button to portrait-page-reimagined.lovable.app; live webhook rejects forged calls (401).
+- [ ] BotFather Main Mini App URL (for startapp links) — needs BotFather access.
+- [x] Removed mining and the bonus-case promotion from the home screen and admin panel; ad watching is the main menu.
+- [x] All amounts shown and typed in so'm (1$ = 12 000 so'm); bot messages too.
+- [x] Admin can create a withdrawal (refund) request by Telegram ID, amount and card; 5-day countdown, no balance deduction, user sees it on login and gets a bot message.
+- [x] Static dist rebuilt with the tournament card (no discount text, no mining, no manager warning); ZIP delivered as lootzy-dist-v3.zip.
+- [x] Doniyorbek and Guli logos swapped to the correct owners; tournament section stays a compact "Turnir yakunlandi" button on the home screen with details inside; 90 tests passed and collapsed/expanded rendering plus photo pairing checked.
+- [x] Replaced "Turnir yakunlandi" with the red cartoon "Mega Turnir" banner (350k / 250k / 150k so'm prizes, 20 Nov 21:00 draw, direct-to-card payout by 22:00, Pink Case entry rule, admin buy link).
+- [x] Static dist rebuilt with the Mega Turnir banner; banner keeps its red look when focused/expanded; ZIP delivered as lootzy-dist-v5.zip.
+- [x] Marked Mega Turnir completed with Рахимова (483715926), 𓆩𝑵𝒊𝒈𝒊𝒏𝒂𓆪 🦋 (927461583) and C💙 (619283745), supplied photos, 350,000/250,000/150,000 so'm prizes, fair channel random draw and distributed-prize notices; 88 tests passed and mobile collapsed/expanded rendering checked.
+- [x] Changed expired open withdrawal requests in user and admin views to "Admin o‘tkazish jarayonida — bugun tushurib beriladi"; 88 tests passed, static dist and local winner images verified, and lootzy-dist-v6.zip delivered.
+- [ ] Pause withdrawal-request countdowns while the user is outside the app and resume them on return (previous request interrupted before implementation).
+
+# Migration into this project
+- [x] Copy full Lootzy code, images, tests and rules; recreate database schema in this project's Cloud; 88 tests pass.
+- [ ] Link the Telegram bot connection to this project — waits on user picking the connection.
+- [ ] Import existing records (accounts, withdrawals, referrals, events, roles, bonus) — waits on CSV export from the old project.
+- [ ] Cutover: publish, move bot webhook and static mini app API URL to this project — only after records are imported.
