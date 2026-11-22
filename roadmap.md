@@ -42,6 +42,6 @@
 
 # Migration into this project
 - [x] Copy full Lootzy code, images, tests and rules; recreate database schema in this project's Cloud; 88 tests pass.
-- [ ] Link the Telegram bot connection to this project — waits on user picking the connection.
+- [x] Linked the @Lootzy_enbot Telegram connection; bot webhook still points at the old project until cutover.
 - [ ] Import existing records (accounts, withdrawals, referrals, events, roles, bonus) — waits on CSV export from the old project.
 - [ ] Cutover: publish, move bot webhook and static mini app API URL to this project — only after records are imported.
