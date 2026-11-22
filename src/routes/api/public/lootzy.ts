@@ -8,7 +8,7 @@ import { BONUS_GAME_ID } from "@/lib/lootzy-bonus-rules";
 
 const schema = z.object({
   initData: z.string().min(1).max(16384),
-  action: z.enum(["me", "overview", "search", "detail", "grant", "withdraw", "decision", "open", "ad_report", "bonus", "bonus_add", "bonus_draw", "mining", "mining_start", "admin_withdraw"]),
+  action: z.enum(["me", "overview", "search", "detail", "grant", "withdraw", "decision", "open", "ad_report", "bonus", "bonus_add", "bonus_draw", "mining", "mining_start", "admin_withdraw", "spin"]),
   rate: z.number().int().min(1000).max(1000000).optional(),
   target: z.number().int().positive().max(Number.MAX_SAFE_INTEGER).optional(), query: z.string().max(100).optional(),
   color: z.enum(["red", "purple", "green", "pink"]).optional(), quantity: z.number().int().min(0).max(100000).optional(),
@@ -74,6 +74,11 @@ export const Route = createFileRoute("/api/public/lootzy")({ server: { handlers:
           return Response.json({ account: mutation["account"], reward: mutation["reward"], isAdmin: admin, withdrawals: [], ads: 0 }, { headers });
         }
       }
+      let spin: { prize?: number; sector?: number } | undefined;
+      if (d.action === "spin") {
+        if (!d.id) throw new Error("Amal raqami kerak");
+        spin = checked(await db.rpc("lootzy_spin", { p_actor: profile.id, p_id: d.id })) as { prize?: number; sector?: number };
+      }
       const account = checked(await db.from("lootzy_accounts").select("*").eq("telegram_id", profile.id).single());
       const day = tashkentDay(new Date());
       const start = new Date(`${day}T00:00:00+05:00`).toISOString();
@@ -85,6 +90,7 @@ export const Route = createFileRoute("/api/public/lootzy")({ server: { handlers:
       const referrals = { invited: refs.length, confirmed: confirmedRefs, keys: Math.floor(confirmedRefs / 10) };
       const result: Record<string, unknown> = { referrals, account, isAdmin: admin, ads: ads.filter(ad => ad.verified).length, reportedAds: ads.length, withdrawals };
        result["serverTime"] = new Date().toISOString();
+       if (spin) result["spin"] = { prize: spin.prize, sector: spin.sector };
        if (["bonus", "bonus_add", "bonus_draw"].includes(d.action)) {
          const games = checked(await db.from("lootzy_bonus_games").select("drawn_at").eq("id", BONUS_GAME_ID));
          const entries = checked(await db.from("lootzy_bonus_entries").select("telegram_id,pink_count,rank").eq("game_id", BONUS_GAME_ID).order("created_at"));

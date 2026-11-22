@@ -216,6 +216,32 @@ export type Database = {
           },
         ]
       }
+      lootzy_receipts: {
+        Row: {
+          created_at: string
+          id: string
+          telegram_id: number
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          telegram_id: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          telegram_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lootzy_receipts_telegram_id_fkey"
+            columns: ["telegram_id"]
+            isOneToOne: false
+            referencedRelation: "lootzy_accounts"
+            referencedColumns: ["telegram_id"]
+          },
+        ]
+      }
       lootzy_referrals: {
         Row: {
           confirmed_at: string | null
@@ -407,6 +433,7 @@ export type Database = {
         }
         Returns: Json
       }
+      lootzy_spin: { Args: { p_actor: number; p_id: string }; Returns: Json }
     }
     Enums: {
       [_ in never]: never

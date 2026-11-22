@@ -48,3 +48,9 @@
 - [x] Removed the "To'lovlar kanali" button from the bot start menu; other buttons kept.
 - [ ] Upload lootzy-dist-v7.zip to the xvest6.ru hosting — needs the user's hosting access; until then the mini app still reads the old project.
 - [ ] Real in-Telegram check of bot /start and mini app on the new project — needs a real Telegram launch.
+
+# Home redesign and discount wheel
+- [ ] Home screen like the supplied picture (hero, Chegirmalar, Reklama ko'rish 10-segment progress, Bugungi kalitlar x/3, Bosh sahifa tab labels).
+- [ ] Chegirmalar: wheel spin costs 15 000 so'm (150 000 crossed out), paid from balance atomically on the server; prizes 30 000 / 45 000 / 60 000 / 75 000 / 90 000 so'm and a rarer 200 000 so'm.
+- [ ] To'lov qilish: 20-minute timer, masked card with full copy, "O'tkazdim" → screenshot upload → admin gets photo + user ID via the bot.
+- [ ] Rebuild static ZIP and publish.

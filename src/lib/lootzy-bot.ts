@@ -109,3 +109,29 @@ export async function webhookSecret(telegramApiKey: string) {
   for (const byte of new Uint8Array(digest)) binary += String.fromCharCode(byte);
   return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
+
+export function receiptCaption(user: { id: number; first_name: string; last_name?: string | undefined; username?: string | undefined }, balanceCents: number) {
+  const name = escapeHtml([user.first_name, user.last_name].filter(Boolean).join(" "));
+  return `💳 <b>Yangi to'lov cheki</b> (Chegirmalar · baraban)\n\n👤 ${name}${user.username ? ` (@${escapeHtml(user.username)})` : ""}\n🆔 ID: <code>${user.id}</code>\n💰 Hozirgi balans: <b>${formatSom(balanceCents)}</b>\n\n✅ Tekshirib, admin paneldan balansga qo'shing.`;
+}
+
+/** Forwards an uploaded image to a chat via multipart; falls back to a document for formats Telegram rejects as photos. */
+export async function sendReceiptPhoto(chatId: number, file: File, caption: string) {
+  const lovable = process.env["LOVABLE_API_KEY"];
+  const telegram = process.env["TELEGRAM_API_KEY"];
+  if (!lovable || !telegram) throw new Error("Telegram bot is not configured");
+  for (const [method, field] of [["sendPhoto", "photo"], ["sendDocument", "document"]] as const) {
+    const form = new FormData();
+    form.append("chat_id", String(chatId));
+    form.append("caption", caption);
+    form.append("parse_mode", "HTML");
+    form.append(field, file, file.name || "chek.jpg");
+    const response = await fetch(`https://connector-gateway.lovable.dev/telegram/${method}`, {
+      method: "POST", headers: { Authorization: `Bearer ${lovable}`, "X-Connection-Api-Key": telegram }, body: form,
+    });
+    const text = await response.text();
+    if (response.ok && (JSON.parse(text) as { ok?: boolean }).ok) return;
+    console.error(`Telegram ${method} failed [${response.status}]: ${text}`);
+  }
+  throw new Error("Chekni adminga yuborib bo‘lmadi");
+}

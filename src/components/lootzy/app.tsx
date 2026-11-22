@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import {
   Home, KeyRound, Wallet as WalletIcon, Users, User, ArrowLeft, X, Play, ChevronRight,
-  Gift, Bell, Settings, Info, Copy, HelpCircle, Loader2, ShieldCheck,
+  Plus, Bell, Settings, Info, Copy, HelpCircle, Loader2, ShieldCheck,
 } from "lucide-react";
 import hero from "@/assets/hero.jpg";
 import chest from "@/assets/chest.png";
@@ -12,13 +12,19 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import AdminPanel from "./admin-panel";
 import Countdown from "./countdown";
-import TournamentResults from "./tournament";
+import DiscountsS from "./discounts";
+import heroArt from "@/assets/home-hero.jpg.asset.json";
+import logoArt from "@/assets/home-logo.png.asset.json";
+import giftArt from "@/assets/home-gift.png.asset.json";
+import tvArt from "@/assets/home-tv.png.asset.json";
+import keyArt from "@/assets/home-key.png.asset.json";
+import chestArt from "@/assets/home-chest.png.asset.json";
 import { openPayment } from "@/lib/lootzy-mining-rules";
 import { cloudCall, type CloudResult, type Withdrawal } from "@/lib/lootzy-cloud";
 import { STATUS_LABELS } from "@/lib/lootzy-admin-rules";
 import { dollarsSom, formatSom, somToCents } from "@/lib/lootzy-currency";
 
-import { CASES, EMPTY_KEYS, BOT_USERNAME, SUPPORT_URL, referralLink, adsToday, ADS_PER_KEY, MAX_DAILY_ADS, type Color, type AdDay, CASE_RANGES, rollReward, WITHDRAW_METHODS, PAYOUT_DAYS } from "@/lib/lootzy-rules";
+import { CASES, EMPTY_KEYS, BOT_USERNAME, SUPPORT_URL, referralLink, adsToday, ADS_PER_KEY, MAX_DAILY_ADS, MAX_DAILY_KEYS, type Color, type AdDay, CASE_RANGES, rollReward, WITHDRAW_METHODS, PAYOUT_DAYS } from "@/lib/lootzy-rules";
 import { showNextAd, preloadAds } from "@/lib/ads";
 import { loadTelegramSdk, verifyTelegramProfile, type TelegramProfile } from "@/lib/telegram";
 
@@ -48,7 +54,7 @@ export default function App() {
   </div></div>;
 }
 
-type Screen = "home" | "keys" | "wallet" | "referral" | "profile" | "case" | "win" | "keydetail" | "admin";
+type Screen = "home" | "discounts" | "keys" | "wallet" | "referral" | "profile" | "case" | "win" | "keydetail" | "admin";
 
 const Key = ({ c, size = 22 }: { c: Color; size?: number }) => (
   <KeyRound className={`k-${c}`} size={size} strokeWidth={2.6} />
@@ -91,14 +97,15 @@ function LootzyApp({ profile, initData }: { profile: TelegramProfile; initData: 
     return () => clearInterval(id);
   }, [initData]);
   const [sel, setSel] = useState<Color>("red");
+  const [payFirst, setPayFirst] = useState(false);
   const [won, setWon] = useState(0);
   const ads = adsToday(adDay, new Date());
   const reportedAds = adsToday(reportedDay, new Date());
 
   const go = (s: Screen) => setScreen(s);
   const tabs: [Screen, string, typeof Home][] = [
-    ["home", "Home", Home], ["keys", "Keys", KeyRound], ["wallet", "Wallet", WalletIcon],
-    ["referral", "Referral", Users], ["profile", "Profile", User],
+    ["home", "Bosh sahifa", Home], ["keys", "Keys", KeyRound], ["wallet", "Wallet", WalletIcon],
+    ["referral", "Referral", Users], ["profile", "Profil", User],
   ];
   const showTabs = ["home", "keys", "wallet", "referral", "profile"].includes(screen);
 
@@ -127,7 +134,8 @@ function LootzyApp({ profile, initData }: { profile: TelegramProfile; initData: 
       <div className="relative w-full max-w-[430px] min-h-screen pb-20">
         {cloudError && <div role="alert" className="p-4 text-sm text-destructive">{cloudError}<Button variant="ghost" onClick={() => void sync()}>Qayta urinish</Button></div>}
         {screen === "admin" && isAdmin && <AdminPanel initData={initData} back={() => go("profile")} changed={() => void sync()} />}
-        {screen === "home" && <HomeS balance={balance} ads={ads} reportedAds={reportedAds} busy={adBusy} msg={adMsg} onWatch={() => void watchAd()} />}
+        {screen === "home" && <HomeS balance={balance} ads={ads} reportedAds={reportedAds} busy={adBusy} msg={adMsg} onWatch={() => void watchAd()} discounts={() => { setPayFirst(false); go("discounts"); }} topUp={() => { setPayFirst(true); go("discounts"); }} />}
+        {screen === "discounts" && <DiscountsS initData={initData} balanceCents={Math.round(balance * 100)} back={() => go("home")} applied={apply} startOnPay={payFirst} />}
         {screen === "keys" && <KeysS keys={keys} back={() => go("home")} pick={(c) => { setSel(c); go("case"); }} detail={(c) => { setSel(c); go("keydetail"); }} />}
         {screen === "case" && <CaseS c={sel} n={keys[sel]} close={() => go("keys")} open={openCase} done={() => go("win")} />}
         {screen === "win" && <WinS v={won} balance={balance} close={() => go("keys")} />}
@@ -160,46 +168,56 @@ function Header({ title, back, right }: { title: string; back?: () => void; righ
   );
 }
 
-function HomeS({ balance, ads, reportedAds, busy, msg, onWatch }: { balance: number; ads: number; reportedAds: number; busy: boolean; msg: string; onWatch: () => void }) {
+function HomeS({ balance, ads, reportedAds, busy, msg, onWatch, discounts, topUp }: { balance: number; ads: number; reportedAds: number; busy: boolean; msg: string; onWatch: () => void; discounts: () => void; topUp: () => void }) {
   const limit = reportedAds >= MAX_DAILY_ADS;
   const progress = ads % ADS_PER_KEY;
-  const keysToday = Math.floor(ads / ADS_PER_KEY);
+  const keysToday = Math.min(MAX_DAILY_KEYS, Math.floor(ads / ADS_PER_KEY));
   return (
-    <div className="app-light min-h-screen">
-      <div className="relative h-60 overflow-hidden rounded-b-3xl">
-        <img src={hero} alt="Treasure" className="absolute inset-0 h-full w-full object-cover" width={1024} height={768} />
-        <div className="relative flex items-start justify-between p-4">
-          <span className="grid h-9 w-9 place-items-center rounded-full btn-red"><Bell size={18} /></span>
-          <span className="flex items-center gap-1 rounded-full btn-blue px-3 py-1 text-sm font-extrabold"><KeyRound size={14} /> {dollarsSom(balance)}</span>
+    <div className="app-light min-h-screen pb-4">
+      <div className="relative h-[440px] overflow-hidden">
+        <img src={heroArt.url} alt="Lootzy qahramonlari" className="absolute inset-0 h-full w-full object-cover object-bottom" width={900} height={1125} />
+        <div className="home-hero-fade absolute inset-0" />
+        <div className="relative flex items-start justify-between px-4 pt-4">
+          <span className="home-bell grid h-12 w-12 place-items-center rounded-full" aria-hidden><Bell size={22} /></span>
+          <button type="button" onClick={topUp} aria-label="Hisobni to‘ldirish" className="home-pill flex items-center gap-1.5 rounded-full py-1.5 pl-2 pr-3 text-sm font-extrabold">
+            <WalletIcon size={18} className="k-gold" />{dollarsSom(balance)}<Plus size={16} strokeWidth={3} />
+          </button>
         </div>
-        <p className="relative mx-4 -mt-2 rounded-lg bg-card/90 px-2 py-1 text-right text-[11px] font-bold text-card-foreground">⚠️ Eski balanslaringiz yuklanmoqda, tez orada o‘z holiga qaytadi.</p>
-        <div className="relative text-center">
-          <div className="title-logo text-5xl">Lootzy</div>
-          <div className="text-xs font-bold text-primary-foreground drop-shadow">Watch Ads · Get Keys · Open Cases</div>
-        </div>
+        <img src={logoArt.url} alt="Lootzy — Foyda sari birga!" className="relative mx-auto -mt-10 w-[64%] max-w-[270px] drop-shadow-lg" width={720} height={501} />
       </div>
-      <div className="space-y-3 px-4 pt-4">
-        <TournamentResults />
-        <Button variant="ghost" disabled={busy || limit} onClick={onWatch} className="watch-ad watch-card h-auto flex w-full items-center gap-3 whitespace-normal rounded-2xl p-4 text-left shadow-xl disabled:opacity-70">
-          <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full btn-green">{busy ? <Loader2 className="animate-spin" size={26} /> : <Play fill="currentColor" size={26} />}</span>
-          <span className="min-w-0 flex-1"><b className="block text-base">{limit ? "Bugungi limit tugadi" : busy ? "Reklama ochilmoqda..." : "Reklama ko‘rish"}</b><span className="text-xs opacity-90">{limit ? "Ertaga 00:00 (Toshkent) da yangilanadi" : "10 ta reklama = 1 ta red kalit"}</span></span>
-          <ChevronRight />
-        </Button>
+      <div className="relative -mt-10 space-y-4 px-4">
+        <button type="button" onClick={discounts} className="promo-red flex w-full items-center gap-3 rounded-3xl p-3 text-left">
+          <img src={giftArt.url} alt="" className="h-20 w-20 shrink-0 object-contain" />
+          <span className="min-w-0 flex-1"><b className="home-title block text-2xl">Chegirmalar</b><span className="text-sm opacity-95">Maxsus chegirmalar va foydali takliflar!</span></span>
+          <ChevronRight size={28} />
+        </button>
+        <button type="button" disabled={busy || limit} onClick={onWatch} className="promo-blue w-full rounded-3xl p-3 text-left disabled:opacity-80">
+          <span className="flex items-center gap-3">
+            <span className="relative h-20 w-20 shrink-0">
+              <img src={tvArt.url} alt="" className="h-full w-full object-contain" />
+              {busy && <Loader2 className="absolute inset-0 m-auto animate-spin" size={28} />}
+            </span>
+            <span className="min-w-0 flex-1"><b className="home-title block text-2xl">{limit ? "Bugungi limit tugadi" : busy ? "Reklama ochilmoqda..." : "Reklama ko‘rish"}</b><span className="text-sm opacity-95">{limit ? "Ertaga 00:00 (Toshkent) da yangilanadi" : "10 ta reklamani tomosha qil va 1 ta kalit ol!"}</span></span>
+            <img src={keyArt.url} alt="" className="h-16 w-16 shrink-0 object-contain" />
+          </span>
+          <span className="mt-3 flex items-center gap-3">
+            <span className="flex flex-1 gap-1" aria-label={`${progress} / ${ADS_PER_KEY} reklama`}>
+              {Array.from({ length: ADS_PER_KEY }, (_, i) => <i key={i} className={`seg ${i < progress ? "on" : ""}`} />)}
+            </span>
+            <span className="seg-count rounded-full px-3 py-1 text-lg font-extrabold tabular-nums">{progress} / {ADS_PER_KEY}</span>
+          </span>
+        </button>
         {msg && <p className="text-center text-sm font-bold" role="status">{msg}</p>}
-        <div className="lcard flex items-center gap-3 p-4">
-          <div className="flex-1">
-            <div className="text-xs font-bold text-muted-foreground">Ko‘rilgan reklamalar</div>
-            <div className="text-2xl font-extrabold">{progress} / {ADS_PER_KEY}</div>
-            <div className="progress mt-2 h-3 rounded-full"><i style={{ width: `${progress * 10}%` }} /></div>
+        <div className="promo-white flex items-center gap-3 rounded-3xl p-3">
+          <img src={chestArt.url} alt="" className="h-24 w-24 shrink-0 object-contain" />
+          <div className="min-w-0 flex-1">
+            <b className="home-title block text-lg">Bugungi kalitlar</b>
+            <div className="home-title text-3xl tabular-nums">{keysToday} / {MAX_DAILY_KEYS}</div>
+            <span className="text-xs text-muted-foreground">Har 10 ta reklamada 1 ta kalit · kuniga {MAX_DAILY_KEYS} ta</span>
           </div>
-          <div className="rounded-xl border p-3 text-center">
-            <div className="text-xs font-bold">Next reward</div>
-            <div className="flex items-center gap-1 font-extrabold"><Key c="red" size={30} /> x1</div>
-          </div>
-        </div>
-        <div className="lcard flex items-center gap-3 p-4">
-          <Gift className="k-red" size={34} />
-          <div className="flex-1"><b className="block">Bugungi kalitlar: {keysToday} / 3</b><span className="text-xs text-muted-foreground">Reklamalar: {reportedAds} / {MAX_DAILY_ADS} · 00:00 da yangilanadi</span></div>
+          <button type="button" disabled={busy || limit} onClick={onWatch} className="watch-btn flex flex-col items-center gap-1 rounded-2xl px-4 py-3 text-base font-extrabold disabled:opacity-60">
+            <Play fill="currentColor" size={26} />Ko‘rish
+          </button>
         </div>
       </div>
     </div>
