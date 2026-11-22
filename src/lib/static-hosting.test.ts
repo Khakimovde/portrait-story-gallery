@@ -17,6 +17,6 @@ describe("hosting targets", () => {
     expect(SUPPORT_URL).toBe("https://t.me/Lootzy_help");
   });
   it("hosted mini app reads this project's database, not the old remixed one", () => {
-    expect(DEFAULT_API_URL).toBe("https://portrait-page-reimagined.lovable.app");
+    expect(DEFAULT_API_URL).toBe("https://portrait-story-gallery.lovable.app");
   });
 });

@@ -44,4 +44,7 @@
 - [x] Copy full Lootzy code, images, tests and rules; recreate database schema in this project's Cloud; 88 tests pass.
 - [x] Linked the @Lootzy_enbot Telegram connection; bot webhook still points at the old project until cutover.
 - [x] Imported 692 accounts, 121 referrals, 93 withdrawals (original queue numbers and deadlines kept); admin role only 5326022510; events, mining and bonus start empty by user choice. Totals match the CSVs.
-- [ ] Cutover: publish, move bot webhook and static mini app API URL to this project — only after records are imported.
+- [x] Cutover: published as portrait-story-gallery.lovable.app, bot webhook moved here (forged calls get 401), static mini app API URL and winner photos point here; lootzy-dist-v7.zip built; 88 tests pass.
+- [x] Removed the "To'lovlar kanali" button from the bot start menu; other buttons kept.
+- [ ] Upload lootzy-dist-v7.zip to the xvest6.ru hosting — needs the user's hosting access; until then the mini app still reads the old project.
+- [ ] Real in-Telegram check of bot /start and mini app on the new project — needs a real Telegram launch.
