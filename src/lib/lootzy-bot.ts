@@ -6,7 +6,6 @@ import { ADMIN_PAYOUT_DAYS } from "./lootzy-admin-rules";
 export const CHANNEL = "@Lootzy_en";
 export const CHANNEL_URL = "https://t.me/Lootzy_en";
 export const SUPPORT_LINK = "https://t.me/Lootzy_help";
-export const PAYMENTS_URL = "https://t.me/Lootzy_Paid";
 export const MINI_APP_URL = "https://6a7ab988cb4f5.xvest6.ru/";
 export const CHECK_SUB = "check_sub";
 
@@ -47,7 +46,6 @@ export const menuKeyboard = {
   inline_keyboard: [
     [{ text: "🚀 Boshlash", web_app: { url: MINI_APP_URL } }],
     [{ text: "📢 Kanal", url: CHANNEL_URL }, { text: "🆘 Support", url: SUPPORT_LINK }],
-    [{ text: "💳 To'lovlar kanali", url: PAYMENTS_URL }],
   ],
 };
 
