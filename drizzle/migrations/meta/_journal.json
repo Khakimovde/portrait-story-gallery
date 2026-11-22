@@ -8,6 +8,13 @@
       "when": 1795369737869,
       "tag": "0000_lootzy_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795371570301,
+      "tag": "0001_withdrawal_queue_keep_imported",
+      "breakpoints": true
     }
   ]
 }

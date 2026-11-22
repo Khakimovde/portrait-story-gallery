@@ -43,5 +43,5 @@
 # Migration into this project
 - [x] Copy full Lootzy code, images, tests and rules; recreate database schema in this project's Cloud; 88 tests pass.
 - [x] Linked the @Lootzy_enbot Telegram connection; bot webhook still points at the old project until cutover.
-- [ ] Import existing records (accounts, withdrawals, referrals, events, roles, bonus) — waits on CSV export from the old project.
+- [x] Imported 692 accounts, 121 referrals, 93 withdrawals (original queue numbers and deadlines kept); admin role only 5326022510; events, mining and bonus start empty by user choice. Totals match the CSVs.
 - [ ] Cutover: publish, move bot webhook and static mini app API URL to this project — only after records are imported.

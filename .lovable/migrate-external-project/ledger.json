@@ -15,10 +15,10 @@
  },
  {
   "capability": "records",
-  "source": "old Lovable Cloud database (accounts, events, withdrawals, referrals, roles, bonus, mining)",
+  "source": "CSV: accounts, referrals, withdrawals; roles = admin 5326022510; other tables start empty by user choice",
   "outcome": "migrate",
-  "status": "pending",
-  "next_action": "user exports per-table CSV from the old project"
+  "status": "done",
+  "next_action": "none"
  },
  {
   "capability": "auth identities",
