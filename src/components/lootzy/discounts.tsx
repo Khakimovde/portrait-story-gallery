@@ -6,7 +6,7 @@ import { cloudCall, sendReceipt, type CloudResult } from "@/lib/lootzy-cloud";
 import { formatSom } from "@/lib/lootzy-currency";
 import {
   SPIN_SECTORS, SPIN_PRICE_SOM, SPIN_OLD_PRICE_SOM, PAYMENT_CARD, RECEIPT_MAX_BYTES,
-  canSpin, maskCard, formatSomPlain, paymentTimeLeft,
+  canSpin, spinsLeftToday, maskCard, formatSomPlain, paymentTimeLeft,
 } from "@/lib/lootzy-spin-rules";
 
 type View = "wheel" | "pay" | "upload" | "sent";
@@ -20,8 +20,8 @@ function sectorPath(i: number) {
   return `M100 100 L${100 + 98 * Math.cos(a0)} ${100 + 98 * Math.sin(a0)} A98 98 0 0 1 ${100 + 98 * Math.cos(a1)} ${100 + 98 * Math.sin(a1)} Z`;
 }
 
-export default function DiscountsS({ initData, balanceCents, back, applied, startOnPay }: {
-  initData: string; balanceCents: number; back: () => void; applied: (d: CloudResult) => void; startOnPay?: boolean;
+export default function DiscountsS({ initData, balanceCents, back, applied, startOnPay, spinsToday = 0 }: {
+  initData: string; balanceCents: number; back: () => void; applied: (d: CloudResult) => void; startOnPay?: boolean; spinsToday?: number;
 }) {
   const [view, setView] = useState<View>(startOnPay ? "pay" : "wheel");
   return (
@@ -31,7 +31,7 @@ export default function DiscountsS({ initData, balanceCents, back, applied, star
         <h1 className="home-title flex-1 text-2xl">Chegirmalar</h1>
         <span className="home-pill rounded-full px-3 py-1 text-sm font-extrabold">{formatSom(balanceCents)}</span>
       </div>
-      {view === "wheel" && <Wheel initData={initData} balanceCents={balanceCents} applied={applied} pay={() => setView("pay")} />}
+      {view === "wheel" && <Wheel initData={initData} balanceCents={balanceCents} spinsToday={spinsToday} applied={applied} pay={() => setView("pay")} />}
       {view === "pay" && <Pay sent={() => setView("upload")} />}
       {view === "upload" && <UploadReceipt initData={initData} done={() => setView("sent")} />}
       {view === "sent" && (
@@ -46,13 +46,15 @@ export default function DiscountsS({ initData, balanceCents, back, applied, star
   );
 }
 
-function Wheel({ initData, balanceCents, applied, pay }: { initData: string; balanceCents: number; applied: (d: CloudResult) => void; pay: () => void }) {
+function Wheel({ initData, balanceCents, spinsToday, applied, pay }: { initData: string; balanceCents: number; spinsToday: number; applied: (d: CloudResult) => void; pay: () => void }) {
   const [rotation, setRotation] = useState(0);
   const [spinning, setSpinning] = useState(false);
   const [message, setMessage] = useState<{ text: string; tone: "win" | "error" | "need" } | null>(null);
   const enough = canSpin(balanceCents);
+  const left = spinsLeftToday(spinsToday);
   const spin = async () => {
     if (spinning) return;
+    if (left === 0) { setMessage({ text: "Bugun barabanni aylantirdingiz. Ertaga 00:00 dan keyin yana aylantirasiz.", tone: "error" }); return; }
     if (!enough) { setMessage({ text: `Balansingizda ${formatSomPlain(SPIN_PRICE_SOM)} yo‘q. Aylantirish uchun hisobni to‘ldiring.`, tone: "need" }); return; }
     setSpinning(true); setMessage(null);
     let d: CloudResult;
@@ -73,6 +75,7 @@ function Wheel({ initData, balanceCents, applied, pay }: { initData: string; bal
         <img src={giftImg.url} alt="" className="h-16 w-16 shrink-0 object-contain" />
         <div className="flex-1">
           <div className="home-title text-xl">Omad barabani</div>
+          <div className="text-xs font-bold opacity-90">Kuniga 1 marta · bugun {left > 0 ? "1 ta aylantirish bor" : "ishlatildi"}</div>
           <div className="text-sm opacity-95">1 marta aylantirish: <span className="font-bold line-through decoration-2 opacity-80">{formatSomPlain(SPIN_OLD_PRICE_SOM)}</span> → <b className="text-lg">{formatSomPlain(SPIN_PRICE_SOM)}</b></div>
         </div>
       </div>
@@ -97,8 +100,8 @@ function Wheel({ initData, balanceCents, applied, pay }: { initData: string; bal
         </div>
       </div>
       <div className="mt-6 grid grid-cols-2 gap-3">
-        <Button disabled={spinning} onClick={() => void spin()} className="btn-red h-auto flex-col rounded-2xl py-3 text-base font-extrabold">
-          {spinning ? <><Loader2 className="animate-spin" />Aylanmoqda...</> : <>Aylantirish<span className="text-xs font-bold opacity-90">{formatSomPlain(SPIN_PRICE_SOM)}</span></>}
+        <Button disabled={spinning || left === 0} onClick={() => void spin()} className="btn-red h-auto flex-col rounded-2xl py-3 text-base font-extrabold">
+          {spinning ? <><Loader2 className="animate-spin" />Aylanmoqda...</> : left === 0 ? <>Ertaga yana<span className="text-xs font-bold opacity-90">00:00 dan keyin</span></> : <>Aylantirish<span className="text-xs font-bold opacity-90">{formatSomPlain(SPIN_PRICE_SOM)}</span></>}
         </Button>
         <Button disabled={spinning} onClick={pay} className={`btn-blue h-auto flex-col rounded-2xl py-3 text-base font-extrabold ${message?.tone === "need" ? "ring-4 ring-primary/40" : ""}`}>
           <CreditCard />To‘lov qilish
@@ -110,7 +113,7 @@ function Wheel({ initData, balanceCents, applied, pay }: { initData: string; bal
         <div className="mt-2 grid grid-cols-3 gap-2 text-center">
           {SPIN_SECTORS.map(s => <div key={s.som} className={`rounded-xl p-2 font-extrabold ${s.som >= 200000 ? "bg-gold-soft" : "bg-blue-soft"}`}>{formatSomPlain(s.som)}</div>)}
         </div>
-        <p className="mt-2 text-muted-foreground">200 000 so‘m kamroq chiqadi. Yutuq darhol balansga tushadi.</p>
+        <p className="mt-2 text-muted-foreground">Kuniga 1 marta aylantirish mumkin, har kuni 00:00 (Toshkent) da yangilanadi. 200 000 so‘m kamroq chiqadi. Yutuq darhol balansga tushadi.</p>
       </div>
     </div>
   );

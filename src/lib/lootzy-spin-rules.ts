@@ -14,7 +14,10 @@ export const PAYMENT_CARD = "5614685101779929";
 export const PAYMENT_MINUTES = 20;
 export const RECEIPT_MAX_BYTES = 10 * 1024 * 1024;
 
+/** One spin per person per Tashkent day (resets 00:00). The server function enforces the same limit. */
+export const SPIN_DAILY_LIMIT = 1;
 export function canSpin(balanceCents: number) { return balanceCents >= SPIN_PRICE_CENTS; }
+export function spinsLeftToday(spinsToday: number) { return Math.max(0, SPIN_DAILY_LIMIT - spinsToday); }
 /** Shows only the first 4 and last 4 digits: 5614 **** **** 9929. */
 export function maskCard(card: string) {
   const d = card.replace(/\D/g, "");

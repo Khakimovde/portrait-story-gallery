@@ -84,11 +84,13 @@ export const Route = createFileRoute("/api/public/lootzy")({ server: { handlers:
       const start = new Date(`${day}T00:00:00+05:00`).toISOString();
       const end = new Date(Date.parse(start) + 86400000).toISOString();
       const ads = checked(await db.from("lootzy_events").select("id,verified").eq("telegram_id", profile.id).eq("kind", "ad_report").gte("created_at", start).lt("created_at", end));
+      const spinsToday = await db.from("lootzy_events").select("id", { count: "exact", head: true }).eq("telegram_id", profile.id).eq("kind", "spin").gte("created_at", start).lt("created_at", end);
+      if (spinsToday.error) throw new Error(spinsToday.error.message);
       let withdrawals = checked(await db.from("lootzy_withdrawals").select("*").eq("telegram_id", profile.id).order("created_at", { ascending: false }).limit(100));
       const refs = checked(await db.from("lootzy_referrals").select("status").eq("referrer_id", profile.id));
       const confirmedRefs = refs.filter(r => r.status === "confirmed").length;
       const referrals = { invited: refs.length, confirmed: confirmedRefs, keys: Math.floor(confirmedRefs / 10) };
-      const result: Record<string, unknown> = { referrals, account, isAdmin: admin, ads: ads.filter(ad => ad.verified).length, reportedAds: ads.length, withdrawals };
+      const result: Record<string, unknown> = { referrals, account, isAdmin: admin, ads: ads.filter(ad => ad.verified).length, reportedAds: ads.length, spinsToday: spinsToday.count ?? 0, withdrawals };
        result["serverTime"] = new Date().toISOString();
        if (spin) result["spin"] = { prize: spin.prize, sector: spin.sector };
        if (["bonus", "bonus_add", "bonus_draw"].includes(d.action)) {

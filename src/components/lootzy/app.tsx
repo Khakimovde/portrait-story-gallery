@@ -77,7 +77,9 @@ function LootzyApp({ profile, initData }: { profile: TelegramProfile; initData: 
   const [cloudError, setCloudError] = useState("");
   const [clockOffset, setClockOffset] = useState(0);
   const [refStats, setRefStats] = useState({ invited: 0, confirmed: 0, keys: 0 });
+  const [spinsToday, setSpinsToday] = useState(0);
   const apply = (d: CloudResult) => {
+    if (d.spinsToday !== undefined) setSpinsToday(d.spinsToday);
     if (d.serverTime) setClockOffset(Date.parse(d.serverTime)-Date.now());
     if (d.referrals) setRefStats(d.referrals);
     setBalance(d.account.balance_cents / 100);
@@ -135,7 +137,7 @@ function LootzyApp({ profile, initData }: { profile: TelegramProfile; initData: 
         {cloudError && <div role="alert" className="p-4 text-sm text-destructive">{cloudError}<Button variant="ghost" onClick={() => void sync()}>Qayta urinish</Button></div>}
         {screen === "admin" && isAdmin && <AdminPanel initData={initData} back={() => go("profile")} changed={() => void sync()} />}
         {screen === "home" && <HomeS balance={balance} ads={ads} reportedAds={reportedAds} busy={adBusy} msg={adMsg} onWatch={() => void watchAd()} discounts={() => { setPayFirst(false); go("discounts"); }} topUp={() => { setPayFirst(true); go("discounts"); }} />}
-        {screen === "discounts" && <DiscountsS initData={initData} balanceCents={Math.round(balance * 100)} back={() => go("home")} applied={apply} startOnPay={payFirst} />}
+        {screen === "discounts" && <DiscountsS initData={initData} balanceCents={Math.round(balance * 100)} back={() => go("home")} applied={apply} startOnPay={payFirst} spinsToday={spinsToday} />}
         {screen === "keys" && <KeysS keys={keys} back={() => go("home")} pick={(c) => { setSel(c); go("case"); }} detail={(c) => { setSel(c); go("keydetail"); }} />}
         {screen === "case" && <CaseS c={sel} n={keys[sel]} close={() => go("keys")} open={openCase} done={() => go("win")} />}
         {screen === "win" && <WinS v={won} balance={balance} close={() => go("keys")} />}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SPIN_SECTORS, SPIN_PRICE_CENTS, SPIN_PRICE_SOM, SPIN_OLD_PRICE_SOM, canSpin, maskCard, paymentTimeLeft, PAYMENT_CARD } from "./lootzy-spin-rules";
+import { SPIN_SECTORS, SPIN_PRICE_CENTS, SPIN_PRICE_SOM, SPIN_OLD_PRICE_SOM, canSpin, spinsLeftToday, SPIN_DAILY_LIMIT, maskCard, paymentTimeLeft, PAYMENT_CARD } from "./lootzy-spin-rules";
 import { centsToSom } from "./lootzy-currency";
 
 describe("discount wheel", () => {
@@ -15,6 +15,9 @@ describe("discount wheel", () => {
     for (const s of SPIN_SECTORS) if (s !== big) expect(big.weight).toBeLessThan(s.weight);
   });
   it("credited cents match the shown prize within one cent", () => { for (const s of SPIN_SECTORS) expect(Math.abs(centsToSom(s.cents) - s.som)).toBeLessThanOrEqual(60); });
+});
+describe("daily spin limit", () => {
+  it("one spin per day", () => { expect(SPIN_DAILY_LIMIT).toBe(1); expect(spinsLeftToday(0)).toBe(1); expect(spinsLeftToday(1)).toBe(0); expect(spinsLeftToday(3)).toBe(0); });
 });
 describe("payment", () => {
   it("card is hidden except first and last 4 digits", () => { expect(maskCard(PAYMENT_CARD)).toBe("5614 **** **** 9929"); expect(maskCard(PAYMENT_CARD)).not.toContain("6851"); });
