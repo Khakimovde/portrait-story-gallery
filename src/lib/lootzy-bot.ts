@@ -49,6 +49,10 @@ export const menuKeyboard = {
   ],
 };
 
+/** Private invite to the Super wheel for users the admin topped up with 15 000 so'm today. */
+export const superWheelText = `🎡 <b>Yangi baraban — aynan siz uchun!</b>\n\n🎁 Bir marta sotib olganingiz uchun sizga yana bonus tayyorladik!\n\n💰 Asl narxi: <s>200 000 so'm</s>\n🔥 Siz uchun: <b>20 000 so'm</b>\n\n🏆 Yutuqlar: <b>50 000 – 150 000 so'm</b>, omadingiz kelsa <b>300 000 so'm</b>!\n\n👇 Hisobingizga 20 000 so'm kiritib, «Chegirmalar» bo'limida <b>Super baraban</b>ni aylantiring.`;
+export const superWheelKeyboard = { inline_keyboard: [[{ text: "🎡 Super barabanni aylantirish", web_app: { url: MINI_APP_URL } }]] };
+
 export function referralConfirmedText(total: number, keyGranted: boolean) {
   const progress = total % 10;
   return keyGranted

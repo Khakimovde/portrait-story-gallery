@@ -29,6 +29,13 @@
       "when": 1795405050799,
       "tag": "0003_spin_once_per_day",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795428838766,
+      "tag": "0004_super_wheel_and_notices",
+      "breakpoints": true
     }
   ]
 }

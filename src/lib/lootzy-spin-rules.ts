@@ -28,3 +28,19 @@ export function formatSomPlain(som: number) { return `${String(som).replace(/\B(
 export function paymentTimeLeft(startedAt: number, now: number) {
   return Math.max(0, startedAt + PAYMENT_MINUTES * 60_000 - now);
 }
+
+// Super wheel ("Super baraban"). The server function lootzy_spin2 holds the same table; keep them in sync.
+export const SUPER_OLD_PRICE_SOM = 200_000;
+export const SUPER_PRICE_SOM = 20_000;
+export const SUPER_PRICE_CENTS = 167;
+export const SUPER_SECTORS = [
+  { som: 50_000, cents: 417, weight: 30 },
+  { som: 75_000, cents: 625, weight: 25 },
+  { som: 100_000, cents: 833, weight: 20 },
+  { som: 125_000, cents: 1042, weight: 13 },
+  { som: 150_000, cents: 1250, weight: 9 },
+  { som: 300_000, cents: 2500, weight: 3 },
+] as const;
+export function canSpinSuper(balanceCents: number) { return balanceCents >= SUPER_PRICE_CENTS; }
+/** Admin top-ups that count as "added 15 000 so'm": at least 15 000, below 20 000 (server: 125..166 cents). */
+export function isFifteenTopUp(cents: number) { return cents >= SPIN_PRICE_CENTS && cents < SUPER_PRICE_CENTS; }

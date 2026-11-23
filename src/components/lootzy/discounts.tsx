@@ -5,25 +5,36 @@ import giftImg from "@/assets/home-gift.png.asset.json";
 import { cloudCall, sendReceipt, type CloudResult } from "@/lib/lootzy-cloud";
 import { formatSom } from "@/lib/lootzy-currency";
 import {
-  SPIN_SECTORS, SPIN_PRICE_SOM, SPIN_OLD_PRICE_SOM, PAYMENT_CARD, RECEIPT_MAX_BYTES,
-  canSpin, spinsLeftToday, maskCard, formatSomPlain, paymentTimeLeft,
+  SPIN_SECTORS, SPIN_PRICE_SOM, SPIN_OLD_PRICE_SOM, SUPER_SECTORS, SUPER_PRICE_SOM, SUPER_OLD_PRICE_SOM, PAYMENT_CARD, RECEIPT_MAX_BYTES,
+  canSpin, canSpinSuper, spinsLeftToday, maskCard, formatSomPlain, paymentTimeLeft,
 } from "@/lib/lootzy-spin-rules";
+
+type WheelConfig = {
+  id: "spin" | "spin2"; name: string; sectors: readonly { som: number }[]; price: number; oldPrice: number; top: number;
+  enough: (cents: number) => boolean; fills: string[]; inks: string[]; promo: string;
+};
+const WHEELS: WheelConfig[] = [
+  { id: "spin", name: "Omad barabani", sectors: SPIN_SECTORS, price: SPIN_PRICE_SOM, oldPrice: SPIN_OLD_PRICE_SOM, top: 200_000, enough: canSpin,
+    fills: ["var(--wheel-1)", "var(--wheel-2)", "var(--wheel-3)"], inks: ["var(--wheel-ink-light)", "var(--wheel-ink-dark)", "var(--wheel-ink-light)"], promo: "promo-red" },
+  { id: "spin2", name: "Super baraban", sectors: SUPER_SECTORS, price: SUPER_PRICE_SOM, oldPrice: SUPER_OLD_PRICE_SOM, top: 300_000, enough: canSpinSuper,
+    fills: ["var(--wheel-s1)", "var(--wheel-2)", "var(--wheel-s3)"], inks: ["var(--wheel-ink-light)", "var(--wheel-ink-dark)", "var(--wheel-ink-light)"], promo: "promo-super" },
+];
 
 type View = "wheel" | "pay" | "upload" | "sent";
 const PAY_KEY = "lootzy-pay-started";
 const SECTOR_DEG = 360 / SPIN_SECTORS.length;
-const FILLS = ["var(--wheel-1)", "var(--wheel-2)", "var(--wheel-3)"];
-const INKS = ["var(--wheel-ink-light)", "var(--wheel-ink-dark)", "var(--wheel-ink-light)"];
 
 function sectorPath(i: number) {
   const a0 = (i * SECTOR_DEG - 90) * Math.PI / 180, a1 = ((i + 1) * SECTOR_DEG - 90) * Math.PI / 180;
   return `M100 100 L${100 + 98 * Math.cos(a0)} ${100 + 98 * Math.sin(a0)} A98 98 0 0 1 ${100 + 98 * Math.cos(a1)} ${100 + 98 * Math.sin(a1)} Z`;
 }
 
-export default function DiscountsS({ initData, balanceCents, back, applied, startOnPay, spinsToday = 0 }: {
-  initData: string; balanceCents: number; back: () => void; applied: (d: CloudResult) => void; startOnPay?: boolean; spinsToday?: number;
+export default function DiscountsS({ initData, balanceCents, back, applied, startOnPay, spinsToday = 0, spins2Today = 0 }: {
+  initData: string; balanceCents: number; back: () => void; applied: (d: CloudResult) => void; startOnPay?: boolean; spinsToday?: number; spins2Today?: number;
 }) {
   const [view, setView] = useState<View>(startOnPay ? "pay" : "wheel");
+  const [wheel, setWheel] = useState(0);
+  const config = WHEELS[wheel] ?? WHEELS[0]!;
   return (
     <div className="app-light min-h-screen pb-6">
       <div className="flex items-center gap-3 px-4 pb-3 pt-5">
@@ -31,7 +42,17 @@ export default function DiscountsS({ initData, balanceCents, back, applied, star
         <h1 className="home-title flex-1 text-2xl">Chegirmalar</h1>
         <span className="home-pill rounded-full px-3 py-1 text-sm font-extrabold">{formatSom(balanceCents)}</span>
       </div>
-      {view === "wheel" && <Wheel initData={initData} balanceCents={balanceCents} spinsToday={spinsToday} applied={applied} pay={() => setView("pay")} />}
+      {view === "wheel" && <>
+        <div className="mx-4 mb-4 grid grid-cols-2 gap-2 rounded-full bg-muted p-1" role="tablist" aria-label="Barabanlar">
+          {WHEELS.map((w, i) => (
+            <button key={w.id} type="button" role="tab" aria-selected={wheel === i} onClick={() => setWheel(i)}
+              className={`rounded-full px-2 py-2 text-sm font-extrabold transition ${wheel === i ? "bg-background shadow" : "text-muted-foreground"}`}>
+              {w.name}<span className="block text-[11px] font-bold opacity-80">{formatSomPlain(w.price)}</span>
+            </button>
+          ))}
+        </div>
+        <Wheel key={config.id} config={config} initData={initData} balanceCents={balanceCents} spinsToday={config.id === "spin" ? spinsToday : spins2Today} applied={applied} pay={() => setView("pay")} />
+      </>}
       {view === "pay" && <Pay sent={() => setView("upload")} />}
       {view === "upload" && <UploadReceipt initData={initData} done={() => setView("sent")} />}
       {view === "sent" && (
@@ -46,51 +67,52 @@ export default function DiscountsS({ initData, balanceCents, back, applied, star
   );
 }
 
-function Wheel({ initData, balanceCents, spinsToday, applied, pay }: { initData: string; balanceCents: number; spinsToday: number; applied: (d: CloudResult) => void; pay: () => void }) {
+function Wheel({ config, initData, balanceCents, spinsToday, applied, pay }: { config: WheelConfig; initData: string; balanceCents: number; spinsToday: number; applied: (d: CloudResult) => void; pay: () => void }) {
+  const { sectors, fills, inks } = config;
   const [rotation, setRotation] = useState(0);
   const [spinning, setSpinning] = useState(false);
   const [message, setMessage] = useState<{ text: string; tone: "win" | "error" | "need" } | null>(null);
-  const enough = canSpin(balanceCents);
+  const enough = config.enough(balanceCents);
   const left = spinsLeftToday(spinsToday);
   const spin = async () => {
     if (spinning) return;
-    if (left === 0) { setMessage({ text: "Bugun barabanni aylantirdingiz. Ertaga 00:00 dan keyin yana aylantirasiz.", tone: "error" }); return; }
-    if (!enough) { setMessage({ text: `Balansingizda ${formatSomPlain(SPIN_PRICE_SOM)} yo‘q. Aylantirish uchun hisobni to‘ldiring.`, tone: "need" }); return; }
+    if (left === 0) { setMessage({ text: "Bugun bu barabanni aylantirdingiz. Ertaga 00:00 dan keyin yana aylantirasiz.", tone: "error" }); return; }
+    if (!enough) { setMessage({ text: `Balansingizda ${formatSomPlain(config.price)} yo‘q. Aylantirish uchun hisobni to‘ldiring.`, tone: "need" }); return; }
     setSpinning(true); setMessage(null);
     let d: CloudResult;
-    try { d = await cloudCall(initData, { action: "spin", id: crypto.randomUUID() }); }
+    try { d = await cloudCall(initData, { action: config.id, id: crypto.randomUUID() }); }
     catch (e) { setSpinning(false); setMessage({ text: e instanceof Error ? e.message : "Aylantirib bo‘lmadi", tone: "error" }); return; }
     const sector = d.spin?.sector ?? 0;
     const target = 360 - (sector * SECTOR_DEG + SECTOR_DEG / 2);
     setRotation(r => r + 360 * 6 + ((target - (r % 360)) + 360) % 360);
     setTimeout(() => {
       setSpinning(false); applied(d);
-      const prize = SPIN_SECTORS[sector];
+      const prize = sectors[sector];
       setMessage({ text: `Tabriklaymiz! Siz ${formatSomPlain(prize?.som ?? 0)} yutdingiz — balansingizga qo‘shildi.`, tone: "win" });
     }, 5200);
   };
   return (
     <div className="px-4">
-      <div className="promo-red flex items-center gap-3 rounded-3xl p-4">
+      <div className={`${config.promo} flex items-center gap-3 rounded-3xl p-4`}>
         <img src={giftImg.url} alt="" className="h-16 w-16 shrink-0 object-contain" />
         <div className="flex-1">
-          <div className="home-title text-xl">Omad barabani</div>
+          <div className="home-title text-xl">{config.name}</div>
           <div className="text-xs font-bold opacity-90">Kuniga 1 marta · bugun {left > 0 ? "1 ta aylantirish bor" : "ishlatildi"}</div>
-          <div className="text-sm opacity-95">1 marta aylantirish: <span className="font-bold line-through decoration-2 opacity-80">{formatSomPlain(SPIN_OLD_PRICE_SOM)}</span> → <b className="text-lg">{formatSomPlain(SPIN_PRICE_SOM)}</b></div>
+          <div className="text-sm opacity-95">1 marta aylantirish: <span className="font-bold line-through decoration-2 opacity-80">{formatSomPlain(config.oldPrice)}</span> → <b className="text-lg">{formatSomPlain(config.price)}</b></div>
         </div>
       </div>
       <div className="relative mx-auto mt-6 aspect-square w-full max-w-[320px]">
         <div className="wheel-pointer absolute left-1/2 top-[-6px] z-10 h-0 w-0 -translate-x-1/2" />
         <div className="wheel-rim h-full w-full rounded-full p-3">
-          <svg viewBox="0 0 200 200" className="h-full w-full" style={{ transform: `rotate(${rotation}deg)`, transition: spinning ? "transform 5s cubic-bezier(0.15,0.85,0.2,1)" : "none" }} role="img" aria-label="Omad barabani">
-            {SPIN_SECTORS.map((s, i) => {
+          <svg viewBox="0 0 200 200" className="h-full w-full" style={{ transform: `rotate(${rotation}deg)`, transition: spinning ? "transform 5s cubic-bezier(0.15,0.85,0.2,1)" : "none" }} role="img" aria-label={config.name}>
+            {sectors.map((s, i) => {
               const mid = i * SECTOR_DEG + SECTOR_DEG / 2;
               return (
                 <g key={s.som}>
-                  <path d={sectorPath(i)} fill={FILLS[i % 3]} stroke="var(--wheel-rim)" strokeWidth="1.5" />
+                  <path d={sectorPath(i)} fill={fills[i % 3]} stroke="var(--wheel-rim)" strokeWidth="1.5" />
                   <g transform={`rotate(${mid} 100 100)`}>
-                    <text x="100" y="34" textAnchor="middle" fontSize={s.som >= 200000 ? 15 : 13} fontWeight="900" fill={INKS[i % 3]} fontFamily="Baloo 2, system-ui">{s.som / 1000}k</text>
-                    <text x="100" y="47" textAnchor="middle" fontSize="7" fontWeight="800" fill={INKS[i % 3]}>so‘m</text>
+                    <text x="100" y="34" textAnchor="middle" fontSize={s.som >= config.top ? 15 : 13} fontWeight="900" fill={inks[i % 3]} fontFamily="Baloo 2, system-ui">{s.som / 1000}k</text>
+                    <text x="100" y="47" textAnchor="middle" fontSize="7" fontWeight="800" fill={inks[i % 3]}>so‘m</text>
                   </g>
                 </g>
               );
@@ -101,7 +123,7 @@ function Wheel({ initData, balanceCents, spinsToday, applied, pay }: { initData:
       </div>
       <div className="mt-6 grid grid-cols-2 gap-3">
         <Button disabled={spinning || left === 0} onClick={() => void spin()} className="btn-red h-auto flex-col rounded-2xl py-3 text-base font-extrabold">
-          {spinning ? <><Loader2 className="animate-spin" />Aylanmoqda...</> : left === 0 ? <>Ertaga yana<span className="text-xs font-bold opacity-90">00:00 dan keyin</span></> : <>Aylantirish<span className="text-xs font-bold opacity-90">{formatSomPlain(SPIN_PRICE_SOM)}</span></>}
+          {spinning ? <><Loader2 className="animate-spin" />Aylanmoqda...</> : left === 0 ? <>Ertaga yana<span className="text-xs font-bold opacity-90">00:00 dan keyin</span></> : <>Aylantirish<span className="text-xs font-bold opacity-90">{formatSomPlain(config.price)}</span></>}
         </Button>
         <Button disabled={spinning} onClick={pay} className={`btn-blue h-auto flex-col rounded-2xl py-3 text-base font-extrabold ${message?.tone === "need" ? "ring-4 ring-primary/40" : ""}`}>
           <CreditCard />To‘lov qilish
@@ -111,9 +133,9 @@ function Wheel({ initData, balanceCents, spinsToday, applied, pay }: { initData:
       <div className="promo-white mt-4 rounded-2xl p-3 text-xs">
         <b className="text-sm">Sovg‘alar</b>
         <div className="mt-2 grid grid-cols-3 gap-2 text-center">
-          {SPIN_SECTORS.map(s => <div key={s.som} className={`rounded-xl p-2 font-extrabold ${s.som >= 200000 ? "bg-gold-soft" : "bg-blue-soft"}`}>{formatSomPlain(s.som)}</div>)}
+          {sectors.map(s => <div key={s.som} className={`rounded-xl p-2 font-extrabold ${s.som >= config.top ? "bg-gold-soft" : "bg-blue-soft"}`}>{formatSomPlain(s.som)}</div>)}
         </div>
-        <p className="mt-2 text-muted-foreground">Kuniga 1 marta aylantirish mumkin, har kuni 00:00 (Toshkent) da yangilanadi. 200 000 so‘m kamroq chiqadi. Yutuq darhol balansga tushadi.</p>
+        <p className="mt-2 text-muted-foreground">Kuniga 1 marta aylantirish mumkin, har kuni 00:00 (Toshkent) da yangilanadi. {formatSomPlain(config.top)} kamroq chiqadi. Yutuq darhol balansga tushadi.</p>
       </div>
     </div>
   );
@@ -148,7 +170,7 @@ function Pay({ sent }: { sent: () => void }) {
           <span className="home-title flex-1 text-2xl tracking-wider tabular-nums">{maskCard(PAYMENT_CARD)}</span>
           <Button onClick={() => void copy()} className="btn-blue rounded-full" aria-label="Karta raqamini nusxalash">{copied ? <Check /> : <Copy />}{copied ? "Nusxalandi" : "Nusxa"}</Button>
         </div>
-        <p className="mt-3 text-sm">1 marta aylantirish — <b>{formatSomPlain(SPIN_PRICE_SOM)}</b>. O‘tkazgach, chek skrinshotini yuboring: admin tekshirib balansingizga qo‘shadi.</p>
+        <p className="mt-3 text-sm">Omad barabani — <b>{formatSomPlain(SPIN_PRICE_SOM)}</b>, Super baraban — <b>{formatSomPlain(SUPER_PRICE_SOM)}</b>. O‘tkazgach, chek skrinshotini yuboring: admin tekshirib balansingizga qo‘shadi.</p>
       </div>
       <Button disabled={left === 0} onClick={sent} className="btn-red h-auto w-full rounded-full py-3 text-lg font-extrabold"><Check />O‘tkazdim</Button>
     </div>

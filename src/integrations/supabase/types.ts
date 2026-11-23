@@ -434,6 +434,11 @@ export type Database = {
         Returns: Json
       }
       lootzy_spin: { Args: { p_actor: number; p_id: string }; Returns: Json }
+      lootzy_spin2: { Args: { p_actor: number; p_id: string }; Returns: Json }
+      lootzy_super_wheel_notices: {
+        Args: { p_actor: number; p_preview?: boolean }
+        Returns: Json
+      }
     }
     Enums: {
       [_ in never]: never
