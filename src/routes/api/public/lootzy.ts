@@ -3,12 +3,13 @@ import { z } from "zod";
 import { verifyTelegramProfile } from "@/lib/telegram";
 import { isLootzyAdmin } from "@/lib/lootzy-admin-rules";
 import { tashkentDay } from "@/lib/lootzy-rules";
-import { notify, withdrawalText, adminWithdrawalText, sendMessage, superWheelText, superWheelKeyboard } from "@/lib/lootzy-bot";
+import { notify, withdrawalText, adminWithdrawalText, spinsGrantedText } from "@/lib/lootzy-bot";
 import { BONUS_GAME_ID } from "@/lib/lootzy-bonus-rules";
 
 const schema = z.object({
   initData: z.string().min(1).max(16384),
-  action: z.enum(["me", "overview", "search", "detail", "grant", "withdraw", "decision", "open", "ad_report", "bonus", "bonus_add", "bonus_draw", "mining", "mining_start", "admin_withdraw", "spin", "spin2", "super_notice_send"]),
+  action: z.enum(["me", "overview", "search", "detail", "grant", "withdraw", "decision", "open", "ad_report", "bonus", "bonus_add", "bonus_draw", "mining", "mining_start", "admin_withdraw", "spin", "spin2", "grant_spins"]),
+  wheel: z.enum(["mega", "royal"]).optional(),
   rate: z.number().int().min(1000).max(1000000).optional(),
   target: z.number().int().positive().max(Number.MAX_SAFE_INTEGER).optional(), query: z.string().max(100).optional(),
   color: z.enum(["red", "purple", "green", "pink"]).optional(), quantity: z.number().int().min(0).max(100000).optional(),
@@ -35,7 +36,7 @@ export const Route = createFileRoute("/api/public/lootzy")({ server: { handlers:
       const profile = await verifyTelegramProfile(d.initData);
       authorized = true;
       const admin = isLootzyAdmin(profile.id);
-       if (["overview", "search", "detail", "grant", "decision", "bonus_add", "bonus_draw", "mining_start", "admin_withdraw", "super_notice_send"].includes(d.action) && !admin) return Response.json({ error: "Admin uchun ruxsat yo‘q" }, { status: 403, headers });
+       if (["overview", "search", "detail", "grant", "decision", "bonus_add", "bonus_draw", "mining_start", "admin_withdraw", "grant_spins"].includes(d.action) && !admin) return Response.json({ error: "Admin uchun ruxsat yo‘q" }, { status: 403, headers });
       const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
       checkedWrite(await db.from("lootzy_accounts").upsert({ telegram_id: profile.id, first_name: profile.first_name, last_name: profile.last_name ?? null, username: profile.username ?? null, photo_url: profile.photo_url ?? null }, { onConflict: "telegram_id" }));
       if (admin) checkedWrite(await db.from("lootzy_roles").upsert({ telegram_id: profile.id, role: "admin" }));
@@ -79,32 +80,22 @@ export const Route = createFileRoute("/api/public/lootzy")({ server: { handlers:
         if (!d.id) throw new Error("Amal raqami kerak");
         spin = checked(await db.rpc(d.action === "spin" ? "lootzy_spin" : "lootzy_spin2", { p_actor: profile.id, p_id: d.id })) as { prize?: number; sector?: number };
       }
-      let noticeResult: { sent: number; failed: number } | undefined;
-      if (d.action === "super_notice_send") {
-        // The database claims recipients first, so a second press never messages the same person twice today.
-        const claim = checked(await db.rpc("lootzy_super_wheel_notices", { p_actor: profile.id, p_preview: false })) as { ids?: number[] };
-        noticeResult = { sent: 0, failed: 0 };
-        for (const id of claim.ids ?? []) {
-          try { await sendMessage(id, superWheelText, superWheelKeyboard); noticeResult.sent++; }
-          catch (error) { noticeResult.failed++; console.error("Super wheel notice failed", error instanceof Error ? error.message : error); }
-          await new Promise(r => setTimeout(r, 60));
-        }
-        d.action = "overview";
+      if (d.action === "grant_spins") {
+        // Spins, not so'm: the admin adds Mega or Royal spins after checking the payment receipt.
+        if (!d.id || !d.target || !d.wheel || !d.quantity) throw new Error("Foydalanuvchi, baraban va sonni kiriting");
+        const granted = checked(await db.rpc("lootzy_grant_spins", { p_actor: profile.id, p_id: d.id, p_target: d.target, p_wheel: d.wheel, p_quantity: d.quantity })) as { added?: boolean };
+        if (granted.added) await notify(d.target, spinsGrantedText(d.wheel, d.quantity));
       }
       const account = checked(await db.from("lootzy_accounts").select("*").eq("telegram_id", profile.id).single());
       const day = tashkentDay(new Date());
       const start = new Date(`${day}T00:00:00+05:00`).toISOString();
       const end = new Date(Date.parse(start) + 86400000).toISOString();
       const ads = checked(await db.from("lootzy_events").select("id,verified").eq("telegram_id", profile.id).eq("kind", "ad_report").gte("created_at", start).lt("created_at", end));
-      const spinsToday = await db.from("lootzy_events").select("id", { count: "exact", head: true }).eq("telegram_id", profile.id).eq("kind", "spin").gte("created_at", start).lt("created_at", end);
-      if (spinsToday.error) throw new Error(spinsToday.error.message);
-      const spins2Today = await db.from("lootzy_events").select("id", { count: "exact", head: true }).eq("telegram_id", profile.id).eq("kind", "spin2").gte("created_at", start).lt("created_at", end);
-      if (spins2Today.error) throw new Error(spins2Today.error.message);
       let withdrawals = checked(await db.from("lootzy_withdrawals").select("*").eq("telegram_id", profile.id).order("created_at", { ascending: false }).limit(100));
       const refs = checked(await db.from("lootzy_referrals").select("status").eq("referrer_id", profile.id));
       const confirmedRefs = refs.filter(r => r.status === "confirmed").length;
       const referrals = { invited: refs.length, confirmed: confirmedRefs, keys: Math.floor(confirmedRefs / 10) };
-      const result: Record<string, unknown> = { referrals, account, isAdmin: admin, ads: ads.filter(ad => ad.verified).length, reportedAds: ads.length, spinsToday: spinsToday.count ?? 0, spins2Today: spins2Today.count ?? 0, withdrawals };
+      const result: Record<string, unknown> = { referrals, account, isAdmin: admin, ads: ads.filter(ad => ad.verified).length, reportedAds: ads.length, withdrawals };
        result["serverTime"] = new Date().toISOString();
        if (spin) result["spin"] = { prize: spin.prize, sector: spin.sector };
        if (["bonus", "bonus_add", "bonus_draw"].includes(d.action)) {
@@ -122,9 +113,7 @@ export const Route = createFileRoute("/api/public/lootzy")({ server: { handlers:
         const ids = [...new Set(withdrawals.map(w => w.telegram_id))];
         const people = ids.length ? checked(await db.from("lootzy_accounts").select("*").in("telegram_id", ids)) : [];
         result["withdrawals"] = withdrawals.map(w => ({ ...w, account: people.find(p => p.telegram_id === w.telegram_id) }));
-        const preview = checked(await db.rpc("lootzy_super_wheel_notices", { p_actor: profile.id, p_preview: true })) as { ids?: number[]; alreadySent?: number };
-        result["superNotice"] = { pending: preview.ids?.length ?? 0, alreadySent: preview.alreadySent ?? 0, ...(noticeResult ?? {}) };
-        result["overview"] = { day, users: count.count ?? 0, reportedAds: events.filter(e => e.kind === "ad_report").length, verifiedAds: events.filter(e => e.kind === "ad_report" && e.verified).length, keys: events.reduce((sum,e) => sum + Math.max(0,e.quantity),0), pending: withdrawals.filter(w => ["pending", "approved"].includes(w.status)).length };
+        result["overview"] = { day, users: count.count ?? 0, reportedAds: events.filter(e => e.kind === "ad_report").length, verifiedAds: events.filter(e => e.kind === "ad_report" && e.verified).length, keys: events.filter(e => !e.kind.startsWith("spins_")).reduce((sum,e) => sum + Math.max(0,e.quantity),0), pending: withdrawals.filter(w => ["pending", "approved"].includes(w.status)).length };
       }
       if (d.action === "search") {
         const term = (d.query ?? "").replace(/^@/, "").trim();
@@ -132,7 +121,7 @@ export const Route = createFileRoute("/api/public/lootzy")({ server: { handlers:
         else if (/^\d+$/.test(term)) result["users"] = checked(await db.from("lootzy_accounts").select("*").eq("telegram_id", Number(term)).limit(30));
         else result["users"] = checked(await db.from("lootzy_accounts").select("*").ilike("username", `%${term.replace(/[%_]/g, "")}%`).limit(30));
       }
-      if (d.action === "detail" || d.action === "grant") {
+      if (d.action === "detail" || d.action === "grant" || d.action === "grant_spins") {
         if (!d.target) throw new Error("Foydalanuvchini tanlang");
         result["users"] = [checked(await db.from("lootzy_accounts").select("*").eq("telegram_id", d.target).single())];
         result["events"] = checked(await db.from("lootzy_events").select("*").eq("telegram_id", d.target).order("created_at", { ascending: false }).limit(30));

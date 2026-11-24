@@ -54,3 +54,10 @@
 - [x] Chegirmalar: wheel spin costs 15 000 so'm (150 000 crossed out), paid from balance atomically on the server; prizes 30 000 / 45 000 / 60 000 / 75 000 / 90 000 so'm and a rarer 200 000 so'm.
 - [x] To'lov qilish: 20-minute timer, masked card with full copy, "O'tkazdim" → screenshot upload → admin gets photo + user ID via the bot.
 - [x] Wheel limited to 1 spin per person per Tashkent day (server-enforced, verified); static ZIP v8 rebuilt and app published.
+
+# Mega and Royal wheels (spin tokens)
+- [x] Omad barabani → Mega baraban, Super baraban → Royal baraban; prices 15 000 / 20 000 so'm and prizes unchanged.
+- [x] Spins use admin-granted Mega/Royal spins instead of so'm balance; no daily limit (user choice); admin panel adds spins by count; user gets a bot notice. Server-verified with a temporary account.
+- [x] Removed the Super wheel invitation button from the admin panel.
+- [x] Approved all 86 pending withdrawal requests and sent each owner the approval bot message (86 delivered).
+- [x] Static mini app ZIP rebuilt as lootzy-dist-v9.zip.

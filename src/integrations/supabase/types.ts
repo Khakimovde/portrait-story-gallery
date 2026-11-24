@@ -22,11 +22,13 @@ export type Database = {
           first_name: string
           green: number
           last_name: string | null
+          mega_spins: number
           opened: number
           photo_url: string | null
           pink: number
           purple: number
           red: number
+          royal_spins: number
           subscribed_at: string | null
           telegram_id: number
           updated_at: string
@@ -39,11 +41,13 @@ export type Database = {
           first_name?: string
           green?: number
           last_name?: string | null
+          mega_spins?: number
           opened?: number
           photo_url?: string | null
           pink?: number
           purple?: number
           red?: number
+          royal_spins?: number
           subscribed_at?: string | null
           telegram_id: number
           updated_at?: string
@@ -56,11 +60,13 @@ export type Database = {
           first_name?: string
           green?: number
           last_name?: string | null
+          mega_spins?: number
           opened?: number
           photo_url?: string | null
           pink?: number
           purple?: number
           red?: number
+          royal_spins?: number
           subscribed_at?: string | null
           telegram_id?: number
           updated_at?: string
@@ -407,6 +413,16 @@ export type Database = {
         Returns: Json
       }
       lootzy_confirm_subscription: { Args: { p_id: number }; Returns: Json }
+      lootzy_grant_spins: {
+        Args: {
+          p_actor: number
+          p_id: string
+          p_quantity: number
+          p_target: number
+          p_wheel: string
+        }
+        Returns: Json
+      }
       lootzy_mining_settle: { Args: { p_target?: number }; Returns: number }
       lootzy_mining_start: {
         Args: {
@@ -434,6 +450,10 @@ export type Database = {
         Returns: Json
       }
       lootzy_spin: { Args: { p_actor: number; p_id: string }; Returns: Json }
+      lootzy_spin_token: {
+        Args: { p_actor: number; p_id: string; p_kind: string }
+        Returns: Json
+      }
       lootzy_spin2: { Args: { p_actor: number; p_id: string }; Returns: Json }
       lootzy_super_wheel_notices: {
         Args: { p_actor: number; p_preview?: boolean }

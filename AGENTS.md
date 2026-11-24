@@ -48,3 +48,4 @@ use the editor.
 - Withdrawal queue numbers are immutable global ticket numbers assigned by an insert trigger; persisted deadlines are independent of payment status and never automatically mark a transfer paid.
 - Purchase-promotion UI uses one fixed shared window and server clock offset; contact-only offers never grant rewards from browser clicks and remain independent of TanStack routes for static hosting.
 - Lootzy was migrated from the portrait-page-reimagined repository; its schema lives in drizzle/migrations of this project's own Lovable Cloud database, and the static mini app and bot webhook must point at this project's own published URL only after existing records are imported, so users never lose balances during cutover.
+- Wheel spins consume admin-granted per-wheel spin counters in one service-role function, never the money balance, so payment confirmation stays a manual admin step and retries cannot spend or add a spin twice.

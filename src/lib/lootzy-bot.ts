@@ -49,9 +49,11 @@ export const menuKeyboard = {
   ],
 };
 
-/** Private invite to the Super wheel for users the admin topped up with 15 000 so'm today. */
-export const superWheelText = `🎡 <b>Yangi baraban — aynan siz uchun!</b>\n\n🎁 Bir marta sotib olganingiz uchun sizga yana bonus tayyorladik!\n\n💰 Asl narxi: <s>200 000 so'm</s>\n🔥 Siz uchun: <b>20 000 so'm</b>\n\n🏆 Yutuqlar: <b>50 000 – 150 000 so'm</b>, omadingiz kelsa <b>300 000 so'm</b>!\n\n👇 Hisobingizga 20 000 so'm kiritib, «Chegirmalar» bo'limida <b>Super baraban</b>ni aylantiring.`;
-export const superWheelKeyboard = { inline_keyboard: [[{ text: "🎡 Super barabanni aylantirish", web_app: { url: MINI_APP_URL } }]] };
+/** Sent when the admin adds Mega or Royal spins after a confirmed payment. */
+export function spinsGrantedText(wheel: "mega" | "royal", quantity: number) {
+  const name = wheel === "mega" ? "Mega" : "Royal";
+  return `🎡 <b>To'lovingiz tasdiqlandi!</b>\n\n🎁 Sizga <b>${quantity} ta ${name} aylantirish</b> qo'shildi.\n\n👇 Ilovada «Chegirmalar» bo'limiga kirib, <b>${name} baraban</b>ni aylantiring.`;
+}
 
 export function referralConfirmedText(total: number, keyGranted: boolean) {
   const progress = total % 10;
@@ -116,7 +118,7 @@ export async function webhookSecret(telegramApiKey: string) {
 
 export function receiptCaption(user: { id: number; first_name: string; last_name?: string | undefined; username?: string | undefined }, balanceCents: number) {
   const name = escapeHtml([user.first_name, user.last_name].filter(Boolean).join(" "));
-  return `💳 <b>Yangi to'lov cheki</b> (Chegirmalar · baraban)\n\n👤 ${name}${user.username ? ` (@${escapeHtml(user.username)})` : ""}\n🆔 ID: <code>${user.id}</code>\n💰 Hozirgi balans: <b>${formatSom(balanceCents)}</b>\n\n✅ Tekshirib, admin paneldan balansga qo'shing.`;
+  return `💳 <b>Yangi to'lov cheki</b> (Chegirmalar · baraban)\n\n👤 ${name}${user.username ? ` (@${escapeHtml(user.username)})` : ""}\n🆔 ID: <code>${user.id}</code>\n💰 Hozirgi balans: <b>${formatSom(balanceCents)}</b>\n\n✅ Tekshirib, admin paneldan Mega yoki Royal aylantirish qo'shing.`;
 }
 
 /** Forwards an uploaded image to a chat via multipart; falls back to a document for formats Telegram rejects as photos. */
