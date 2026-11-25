@@ -61,3 +61,8 @@
 - [x] Removed the Super wheel invitation button from the admin panel.
 - [x] Approved all 86 pending withdrawal requests and sent each owner the approval bot message (86 delivered).
 - [x] Static mini app ZIP rebuilt as lootzy-dist-v9.zip.
+
+# Aynan siz uchun pul
+- [x] Pink home card before Chegirmalar; personal fixed bonus 100 000–299 000 so'm per user; claim by paying 20 000 so'm with a receipt.
+- [x] Receipts from this section tell the admin the section name, payment and bonus to add (admin adds the bonus by hand — user choice).
+- [x] Static mini app ZIP rebuilt as lootzy-dist-v10.zip; app republished.

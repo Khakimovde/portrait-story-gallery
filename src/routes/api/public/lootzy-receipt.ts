@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { verifyTelegramProfile } from "@/lib/telegram";
 import { receiptCaption, sendReceiptPhoto } from "@/lib/lootzy-bot";
 import { RECEIPT_MAX_BYTES } from "@/lib/lootzy-spin-rules";
+import { receiptSource } from "@/lib/lootzy-gift-rules";
 
 const cors = { "Access-Control-Allow-Origin": "*", "Cache-Control": "no-store" };
 const ALLOWED = /^image\/(jpeg|png|webp|heic|heif|gif)$/;
@@ -34,7 +35,7 @@ export const Route = createFileRoute("/api/public/lootzy-receipt")({ server: { h
       const admins = await db.from("lootzy_roles").select("telegram_id").eq("role", "admin");
       if (admins.error) throw new Error(admins.error.message);
       if (!admins.data.length) throw new Error("Admin topilmadi");
-      const caption = receiptCaption(profile, account.data.balance_cents);
+      const caption = receiptCaption(profile, account.data.balance_cents, receiptSource(form.get("source")));
       let delivered = 0;
       for (const a of admins.data) { try { await sendReceiptPhoto(a.telegram_id, photo, caption); delivered++; } catch { /* try the next admin */ } }
       if (!delivered) throw new Error("Chekni adminga yuborib bo‘lmadi, birozdan keyin qayta urinib ko‘ring");

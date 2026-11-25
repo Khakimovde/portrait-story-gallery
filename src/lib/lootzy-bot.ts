@@ -1,4 +1,6 @@
 import { formatSom } from "./lootzy-currency";
+import { formatSomPlain } from "./lootzy-spin-rules";
+import { GIFT_NAME, GIFT_PRICE_SOM, giftBonusSom, type ReceiptSource } from "./lootzy-gift-rules";
 import { ADMIN_PAYOUT_DAYS } from "./lootzy-admin-rules";
 // Telegram bot texts, keyboards and gateway calls for @Lootzy_enbot.
 // Gateway calls read secrets inside functions, so they only work server-side.
@@ -116,9 +118,14 @@ export async function webhookSecret(telegramApiKey: string) {
   return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
-export function receiptCaption(user: { id: number; first_name: string; last_name?: string | undefined; username?: string | undefined }, balanceCents: number) {
+export function receiptCaption(user: { id: number; first_name: string; last_name?: string | undefined; username?: string | undefined }, balanceCents: number, source: ReceiptSource = "wheel") {
   const name = escapeHtml([user.first_name, user.last_name].filter(Boolean).join(" "));
-  return `💳 <b>Yangi to'lov cheki</b> (Chegirmalar · baraban)\n\n👤 ${name}${user.username ? ` (@${escapeHtml(user.username)})` : ""}\n🆔 ID: <code>${user.id}</code>\n💰 Hozirgi balans: <b>${formatSom(balanceCents)}</b>\n\n✅ Tekshirib, admin paneldan Mega yoki Royal aylantirish qo'shing.`;
+  const who = `👤 ${name}${user.username ? ` (@${escapeHtml(user.username)})` : ""}\n🆔 ID: <code>${user.id}</code>\n💰 Hozirgi balans: <b>${formatSom(balanceCents)}</b>`;
+  if (source === "gift") {
+    const bonus = formatSomPlain(giftBonusSom(user.id));
+    return `🎀 <b>Yangi to'lov cheki</b>\n📍 Bo'lim: <b>${GIFT_NAME}</b>\n\n${who}\n💵 To'lov: <b>${formatSomPlain(GIFT_PRICE_SOM)}</b>\n🎁 Unga ko'rsatilgan bonus: <b>${bonus}</b>\n\n✅ Tekshirib, admin panel → Users → ID <code>${user.id}</code> → «So'm miqdori»ga <b>${bonus}</b> qo'shing.`;
+  }
+  return `💳 <b>Yangi to'lov cheki</b>\n📍 Bo'lim: <b>Chegirmalar · baraban</b>\n\n${who}\n\n✅ Tekshirib, admin paneldan Mega yoki Royal aylantirish qo'shing.`;
 }
 
 /** Forwards an uploaded image to a chat via multipart; falls back to a document for formats Telegram rejects as photos. */

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowLeft, Copy, Check, Loader2, Upload, Clock, CreditCard, PartyPopper, ImagePlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import giftImg from "@/assets/home-gift.png.asset.json";
@@ -139,7 +139,7 @@ function Wheel({ config, initData, spins, applied, pay }: { config: WheelConfig;
   );
 }
 
-function Pay({ sent }: { sent: () => void }) {
+export function Pay({ sent, note }: { sent: () => void; note?: ReactNode }) {
   const [started, setStarted] = useState<number>();
   const [now, setNow] = useState(() => Date.now());
   const [copied, setCopied] = useState(false);
@@ -168,14 +168,14 @@ function Pay({ sent }: { sent: () => void }) {
           <span className="home-title flex-1 text-2xl tracking-wider tabular-nums">{maskCard(PAYMENT_CARD)}</span>
           <Button onClick={() => void copy()} className="btn-blue rounded-full" aria-label="Karta raqamini nusxalash">{copied ? <Check /> : <Copy />}{copied ? "Nusxalandi" : "Nusxa"}</Button>
         </div>
-        <p className="mt-3 text-sm">1 ta Mega aylantirish — <b>{formatSomPlain(MEGA_PRICE_SOM)}</b>, 1 ta Royal aylantirish — <b>{formatSomPlain(ROYAL_PRICE_SOM)}</b>. O‘tkazgach, chek skrinshotini yuboring: admin tekshirib aylantirish qo‘shadi.</p>
+        <p className="mt-3 text-sm">{note ?? <>1 ta Mega aylantirish — <b>{formatSomPlain(MEGA_PRICE_SOM)}</b>, 1 ta Royal aylantirish — <b>{formatSomPlain(ROYAL_PRICE_SOM)}</b>. O‘tkazgach, chek skrinshotini yuboring: admin tekshirib aylantirish qo‘shadi.</>}</p>
       </div>
       <Button disabled={left === 0} onClick={sent} className="btn-red h-auto w-full rounded-full py-3 text-lg font-extrabold"><Check />O‘tkazdim</Button>
     </div>
   );
 }
 
-function UploadReceipt({ initData, done }: { initData: string; done: () => void }) {
+export function UploadReceipt({ initData, done, source = "wheel" }: { initData: string; done: () => void; source?: "wheel" | "gift" }) {
   const input = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File>();
   const [preview, setPreview] = useState<string>();
@@ -192,7 +192,7 @@ function UploadReceipt({ initData, done }: { initData: string; done: () => void 
   const send = async () => {
     if (!file || busy) return;
     setBusy(true); setError("");
-    try { await sendReceipt(initData, file); done(); }
+    try { await sendReceipt(initData, file, source); done(); }
     catch (e) { setError(e instanceof Error ? e.message : "Chek yuborilmadi"); }
     finally { setBusy(false); }
   };

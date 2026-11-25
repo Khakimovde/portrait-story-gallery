@@ -31,10 +31,11 @@ export async function cloudCall(initData: string, input: CloudRequest): Promise<
 }
 
 /** Sends a payment screenshot; the server verifies Telegram and forwards it to the admin. */
-export async function sendReceipt(initData: string, photo: File) {
+export async function sendReceipt(initData: string, photo: File, source: "wheel" | "gift" = "wheel") {
   const base = import.meta.env["VITE_LOOTZY_API_URL"] ?? "";
   const form = new FormData();
   form.append("initData", initData);
+  form.append("source", source);
   form.append("photo", photo);
   let response: Response;
   try { response = await fetch(`${base}/api/public/lootzy-receipt`, { method: "POST", body: form }); }
