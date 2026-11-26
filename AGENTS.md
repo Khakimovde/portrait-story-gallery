@@ -49,4 +49,4 @@ use the editor.
 - Purchase-promotion UI uses one fixed shared window and server clock offset; contact-only offers never grant rewards from browser clicks and remain independent of TanStack routes for static hosting.
 - Lootzy was migrated from the portrait-page-reimagined repository; its schema lives in drizzle/migrations of this project's own Lovable Cloud database, and the static mini app and bot webhook must point at this project's own published URL only after existing records are imported, so users never lose balances during cutover.
 - Wheel spins consume admin-granted per-wheel spin counters in one service-role function, never the money balance, so payment confirmation stays a manual admin step and retries cannot spend or add a spin twice.
-- Personal bonus offers derive their amount from the Telegram ID in a shared rules module used by both the UI and the receipt endpoint, so the browser never chooses the amount and the admin sees the same figure the user saw.
+- Paid offers (wheels, VIP) share one receipt endpoint; the section name and price in the admin caption come from a shared rules module, so the admin sees the same offer the user paid for.

@@ -66,3 +66,4 @@
 - [x] Pink home card before Chegirmalar; personal fixed bonus 100 000–299 000 so'm per user; claim by paying 20 000 so'm with a receipt.
 - [x] Receipts from this section tell the admin the section name, payment and bonus to add (admin adds the bonus by hand — user choice).
 - [x] Static mini app ZIP rebuilt as lootzy-dist-v10.zip; app republished.
+- [x] Replaced «Aynan siz uchun pul» with the green VIP tizimi section (23 000 so'm, receipt names the VIP section; admin applies perks by hand); lootzy-dist-v11.zip.

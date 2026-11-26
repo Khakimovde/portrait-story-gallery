@@ -175,7 +175,7 @@ export function Pay({ sent, note }: { sent: () => void; note?: ReactNode }) {
   );
 }
 
-export function UploadReceipt({ initData, done, source = "wheel" }: { initData: string; done: () => void; source?: "wheel" | "gift" }) {
+export function UploadReceipt({ initData, done, source = "wheel" }: { initData: string; done: () => void; source?: "wheel" | "vip" }) {
   const input = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File>();
   const [preview, setPreview] = useState<string>();

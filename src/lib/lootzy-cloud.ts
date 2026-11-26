@@ -31,7 +31,7 @@ export async function cloudCall(initData: string, input: CloudRequest): Promise<
 }
 
 /** Sends a payment screenshot; the server verifies Telegram and forwards it to the admin. */
-export async function sendReceipt(initData: string, photo: File, source: "wheel" | "gift" = "wheel") {
+export async function sendReceipt(initData: string, photo: File, source: "wheel" | "vip" = "wheel") {
   const base = import.meta.env["VITE_LOOTZY_API_URL"] ?? "";
   const form = new FormData();
   form.append("initData", initData);

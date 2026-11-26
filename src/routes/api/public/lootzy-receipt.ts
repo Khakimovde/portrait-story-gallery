@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { verifyTelegramProfile } from "@/lib/telegram";
 import { receiptCaption, sendReceiptPhoto } from "@/lib/lootzy-bot";
 import { RECEIPT_MAX_BYTES } from "@/lib/lootzy-spin-rules";
-import { receiptSource } from "@/lib/lootzy-gift-rules";
+import { receiptSource } from "@/lib/lootzy-vip-rules";
 
 const cors = { "Access-Control-Allow-Origin": "*", "Cache-Control": "no-store" };
 const ALLOWED = /^image\/(jpeg|png|webp|heic|heif|gif)$/;

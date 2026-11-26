@@ -1,6 +1,6 @@
 import { formatSom } from "./lootzy-currency";
 import { formatSomPlain } from "./lootzy-spin-rules";
-import { GIFT_NAME, GIFT_PRICE_SOM, giftBonusSom, type ReceiptSource } from "./lootzy-gift-rules";
+import { VIP_DAILY_GREEN_KEYS, VIP_NAME, VIP_PAYOUT_HOURS, VIP_PRICE_SOM, type ReceiptSource } from "./lootzy-vip-rules";
 import { ADMIN_PAYOUT_DAYS } from "./lootzy-admin-rules";
 // Telegram bot texts, keyboards and gateway calls for @Lootzy_enbot.
 // Gateway calls read secrets inside functions, so they only work server-side.
@@ -121,9 +121,8 @@ export async function webhookSecret(telegramApiKey: string) {
 export function receiptCaption(user: { id: number; first_name: string; last_name?: string | undefined; username?: string | undefined }, balanceCents: number, source: ReceiptSource = "wheel") {
   const name = escapeHtml([user.first_name, user.last_name].filter(Boolean).join(" "));
   const who = `👤 ${name}${user.username ? ` (@${escapeHtml(user.username)})` : ""}\n🆔 ID: <code>${user.id}</code>\n💰 Hozirgi balans: <b>${formatSom(balanceCents)}</b>`;
-  if (source === "gift") {
-    const bonus = formatSomPlain(giftBonusSom(user.id));
-    return `🎀 <b>Yangi to'lov cheki</b>\n📍 Bo'lim: <b>${GIFT_NAME}</b>\n\n${who}\n💵 To'lov: <b>${formatSomPlain(GIFT_PRICE_SOM)}</b>\n🎁 Unga ko'rsatilgan bonus: <b>${bonus}</b>\n\n✅ Tekshirib, admin panel → Users → ID <code>${user.id}</code> → «So'm miqdori»ga <b>${bonus}</b> qo'shing.`;
+  if (source === "vip") {
+    return `👑 <b>Yangi to'lov cheki</b>\n📍 Bo'lim: <b>${VIP_NAME}</b>\n\n${who}\n💵 To'lov: <b>${formatSomPlain(VIP_PRICE_SOM)}</b>\n\n✅ Tekshirib, bu foydalanuvchini VIP deb belgilang: to'lovlari ${VIP_PAYOUT_HOURS[0]}–${VIP_PAYOUT_HOURS[1]} soat ichida, kuniga ${VIP_DAILY_GREEN_KEYS} ta Green key (admin panel → Users → ID <code>${user.id}</code>).`;
   }
   return `💳 <b>Yangi to'lov cheki</b>\n📍 Bo'lim: <b>Chegirmalar · baraban</b>\n\n${who}\n\n✅ Tekshirib, admin paneldan Mega yoki Royal aylantirish qo'shing.`;
 }
