@@ -67,3 +67,7 @@
 - [x] Receipts from this section tell the admin the section name, payment and bonus to add (admin adds the bonus by hand — user choice).
 - [x] Static mini app ZIP rebuilt as lootzy-dist-v10.zip; app republished.
 - [x] Replaced «Aynan siz uchun pul» with the green VIP tizimi section (23 000 so'm, receipt names the VIP section; admin applies perks by hand); lootzy-dist-v11.zip.
+
+# VIP notice and payments off
+- [x] Home VIP button replaced by a non-clickable notice: "VIP tizimi olganlar hisoblanmoqda — VIP tizimingiz qo'shilmoqda".
+- [x] In-app payment switched off everywhere: no card or 20-minute timer; "To'lov qilish" shows "Vaqtincha to'lov qilish imkonsiz". lootzy-dist-v12.zip built.

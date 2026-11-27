@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MEGA_SECTORS, MEGA_PRICE_SOM, MEGA_OLD_PRICE_SOM, ROYAL_SECTORS, ROYAL_PRICE_SOM, ROYAL_OLD_PRICE_SOM, WHEEL_NAMES, canSpin, parseSpinCount, maskCard, paymentTimeLeft, PAYMENT_CARD } from "./lootzy-spin-rules";
+import { MEGA_SECTORS, MEGA_PRICE_SOM, MEGA_OLD_PRICE_SOM, ROYAL_SECTORS, ROYAL_PRICE_SOM, ROYAL_OLD_PRICE_SOM, WHEEL_NAMES, canSpin, parseSpinCount, maskCard, paymentTimeLeft, PAYMENT_CARD, PAYMENTS_ENABLED, PAYMENTS_OFF_TEXT } from "./lootzy-spin-rules";
 import { centsToSom } from "./lootzy-currency";
 
 describe("wheel names", () => {
@@ -43,4 +43,8 @@ describe("spins instead of so'm", () => {
 describe("payment", () => {
   it("card is hidden except first and last 4 digits", () => { expect(maskCard(PAYMENT_CARD)).toBe("5614 **** **** 9929"); expect(maskCard(PAYMENT_CARD)).not.toContain("6851"); });
   it("gives 20 minutes to transfer", () => { expect(paymentTimeLeft(0, 0)).toBe(1_200_000); expect(paymentTimeLeft(0, 1_200_000)).toBe(0); });
+});
+
+describe("in-app payments", () => {
+  it("are switched off with the temporary notice", () => { expect(PAYMENTS_ENABLED).toBe(false); expect(PAYMENTS_OFF_TEXT).toBe("Vaqtincha to‘lov qilish imkonsiz"); });
 });

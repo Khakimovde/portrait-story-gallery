@@ -6,7 +6,7 @@ import { cloudCall, sendReceipt, type CloudResult } from "@/lib/lootzy-cloud";
 import { formatSom } from "@/lib/lootzy-currency";
 import {
   MEGA_SECTORS, MEGA_PRICE_SOM, MEGA_OLD_PRICE_SOM, ROYAL_SECTORS, ROYAL_PRICE_SOM, ROYAL_OLD_PRICE_SOM, WHEEL_NAMES, PAYMENT_CARD, RECEIPT_MAX_BYTES,
-  canSpin, maskCard, formatSomPlain, paymentTimeLeft,
+  canSpin, maskCard, formatSomPlain, paymentTimeLeft, PAYMENTS_ENABLED, PAYMENTS_OFF_TEXT,
 } from "@/lib/lootzy-spin-rules";
 
 type WheelConfig = {
@@ -51,7 +51,7 @@ export default function DiscountsS({ initData, balanceCents, back, applied, star
             </button>
           ))}
         </div>
-        <Wheel key={config.id} config={config} initData={initData} spins={config.id === "spin" ? megaSpins : royalSpins} applied={applied} pay={() => setView("pay")} />
+        <Wheel key={config.id} config={config} initData={initData} spins={config.id === "spin" ? megaSpins : royalSpins} applied={applied} pay={PAYMENTS_ENABLED ? () => setView("pay") : undefined} />
       </>}
       {view === "pay" && <Pay sent={() => setView("upload")} />}
       {view === "upload" && <UploadReceipt initData={initData} done={() => setView("sent")} />}
@@ -67,7 +67,7 @@ export default function DiscountsS({ initData, balanceCents, back, applied, star
   );
 }
 
-function Wheel({ config, initData, spins, applied, pay }: { config: WheelConfig; initData: string; spins: number; applied: (d: CloudResult) => void; pay: () => void }) {
+function Wheel({ config, initData, spins, applied, pay }: { config: WheelConfig; initData: string; spins: number; applied: (d: CloudResult) => void; pay: (() => void) | undefined }) {
   const { sectors, fills, inks } = config;
   const [rotation, setRotation] = useState(0);
   const [spinning, setSpinning] = useState(false);
@@ -75,7 +75,7 @@ function Wheel({ config, initData, spins, applied, pay }: { config: WheelConfig;
   const left = spins;
   const spin = async () => {
     if (spinning) return;
-    if (!canSpin(left)) { setMessage({ text: `Sizda ${config.short} aylantirish yo‘q. ${formatSomPlain(config.price)} to‘lov qiling va chekni yuboring — admin aylantirish qo‘shadi.`, tone: "need" }); return; }
+    if (!canSpin(left)) { setMessage({ text: pay ? `Sizda ${config.short} aylantirish yo‘q. ${formatSomPlain(config.price)} to‘lov qiling va chekni yuboring — admin aylantirish qo‘shadi.` : `Sizda ${config.short} aylantirish yo‘q. ${PAYMENTS_OFF_TEXT}.`, tone: "need" }); return; }
     setSpinning(true); setMessage(null);
     let d: CloudResult;
     try { d = await cloudCall(initData, { action: config.id, id: crypto.randomUUID() }); }
@@ -123,7 +123,7 @@ function Wheel({ config, initData, spins, applied, pay }: { config: WheelConfig;
         <Button disabled={spinning} onClick={() => void spin()} className="btn-red h-auto flex-col rounded-2xl py-3 text-base font-extrabold">
           {spinning ? <><Loader2 className="animate-spin" />Aylanmoqda...</> : <>Aylantirish<span className="text-xs font-bold opacity-90">{left > 0 ? `${left} ta bor` : "aylantirish yo‘q"}</span></>}
         </Button>
-        <Button disabled={spinning} onClick={pay} className={`btn-blue h-auto flex-col rounded-2xl py-3 text-base font-extrabold ${message?.tone === "need" ? "ring-4 ring-primary/40" : ""}`}>
+        <Button disabled={spinning} onClick={pay ?? (() => setMessage({ text: PAYMENTS_OFF_TEXT, tone: "error" }))} className={`btn-blue h-auto flex-col rounded-2xl py-3 text-base font-extrabold ${message?.tone === "need" ? "ring-4 ring-primary/40" : ""}`}>
           <CreditCard />To‘lov qilish
         </Button>
       </div>
@@ -133,13 +133,25 @@ function Wheel({ config, initData, spins, applied, pay }: { config: WheelConfig;
         <div className="mt-2 grid grid-cols-3 gap-2 text-center">
           {sectors.map(s => <div key={s.som} className={`rounded-xl p-2 font-extrabold ${s.som >= config.top ? "bg-gold-soft" : "bg-blue-soft"}`}>{formatSomPlain(s.som)}</div>)}
         </div>
-        <p className="mt-2 text-muted-foreground">Aylantirish so‘m balansidan olinmaydi: {formatSomPlain(config.price)} to‘lov qilib chek yuborasiz, admin {config.short} aylantirish qo‘shadi. {formatSomPlain(config.top)} kamroq chiqadi. Yutuq darhol balansga tushadi.</p>
+        <p className="mt-2 text-muted-foreground">Aylantirish so‘m balansidan olinmaydi: {config.short} aylantirishni admin qo‘shadi. {formatSomPlain(config.top)} kamroq chiqadi. Yutuq darhol balansga tushadi.</p>
       </div>
     </div>
   );
 }
 
-export function Pay({ sent, note }: { sent: () => void; note?: ReactNode }) {
+/** While payments are off, every section shows only the notice: no card, no timer. */
+export function Pay(props: { sent: () => void; note?: ReactNode }) {
+  if (PAYMENTS_ENABLED) return <PayCard {...props} />;
+  return (
+    <div className="promo-white mx-4 rounded-3xl p-6 text-center" role="status">
+      <Clock className="mx-auto k-blue" size={44} />
+      <h2 className="home-title mt-3 text-2xl">{PAYMENTS_OFF_TEXT}</h2>
+      <p className="mt-2 text-sm text-muted-foreground">Hozircha ilova orqali to‘lov qabul qilinmayapti. Birozdan keyin qayta urinib ko‘ring.</p>
+    </div>
+  );
+}
+
+function PayCard({ sent, note }: { sent: () => void; note?: ReactNode }) {
   const [started, setStarted] = useState<number>();
   const [now, setNow] = useState(() => Date.now());
   const [copied, setCopied] = useState(false);

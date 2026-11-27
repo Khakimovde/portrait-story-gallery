@@ -13,7 +13,6 @@ import { Input } from "@/components/ui/input";
 import AdminPanel from "./admin-panel";
 import Countdown from "./countdown";
 import DiscountsS from "./discounts";
-import VipS from "./vip";
 import heroArt from "@/assets/home-hero.jpg.asset.json";
 import logoArt from "@/assets/home-logo.png.asset.json";
 import giftArt from "@/assets/home-gift.png.asset.json";
@@ -55,7 +54,7 @@ export default function App() {
   </div></div>;
 }
 
-type Screen = "home" | "discounts" | "vip" | "keys" | "wallet" | "referral" | "profile" | "case" | "win" | "keydetail" | "admin";
+type Screen = "home" | "discounts" | "keys" | "wallet" | "referral" | "profile" | "case" | "win" | "keydetail" | "admin";
 
 const Key = ({ c, size = 22 }: { c: Color; size?: number }) => (
   <KeyRound className={`k-${c}`} size={size} strokeWidth={2.6} />
@@ -138,8 +137,7 @@ function LootzyApp({ profile, initData }: { profile: TelegramProfile; initData: 
       <div className="relative w-full max-w-[430px] min-h-screen pb-20">
         {cloudError && <div role="alert" className="p-4 text-sm text-destructive">{cloudError}<Button variant="ghost" onClick={() => void sync()}>Qayta urinish</Button></div>}
         {screen === "admin" && isAdmin && <AdminPanel initData={initData} back={() => go("profile")} changed={() => void sync()} />}
-        {screen === "home" && <HomeS balance={balance} ads={ads} reportedAds={reportedAds} busy={adBusy} msg={adMsg} onWatch={() => void watchAd()} discounts={() => { setPayFirst(false); go("discounts"); }} topUp={() => { setPayFirst(true); go("discounts"); }} vip={() => go("vip")} />}
-        {screen === "vip" && <VipS initData={initData} balanceCents={Math.round(balance * 100)} back={() => go("home")} />}
+        {screen === "home" && <HomeS balance={balance} ads={ads} reportedAds={reportedAds} busy={adBusy} msg={adMsg} onWatch={() => void watchAd()} discounts={() => { setPayFirst(false); go("discounts"); }} topUp={() => { setPayFirst(true); go("discounts"); }} />}
         {screen === "discounts" && <DiscountsS initData={initData} balanceCents={Math.round(balance * 100)} back={() => go("home")} applied={apply} startOnPay={payFirst} megaSpins={megaSpins} royalSpins={royalSpins} />}
         {screen === "keys" && <KeysS keys={keys} back={() => go("home")} pick={(c) => { setSel(c); go("case"); }} detail={(c) => { setSel(c); go("keydetail"); }} />}
         {screen === "case" && <CaseS c={sel} n={keys[sel]} close={() => go("keys")} open={openCase} done={() => go("win")} />}
@@ -173,7 +171,7 @@ function Header({ title, back, right }: { title: string; back?: () => void; righ
   );
 }
 
-function HomeS({ balance, ads, reportedAds, busy, msg, onWatch, discounts, topUp, vip }: { vip: () => void; balance: number; ads: number; reportedAds: number; busy: boolean; msg: string; onWatch: () => void; discounts: () => void; topUp: () => void }) {
+function HomeS({ balance, ads, reportedAds, busy, msg, onWatch, discounts, topUp }: { balance: number; ads: number; reportedAds: number; busy: boolean; msg: string; onWatch: () => void; discounts: () => void; topUp: () => void }) {
   const limit = reportedAds >= MAX_DAILY_ADS;
   const progress = ads % ADS_PER_KEY;
   const keysToday = Math.min(MAX_DAILY_KEYS, Math.floor(ads / ADS_PER_KEY));
@@ -191,11 +189,11 @@ function HomeS({ balance, ads, reportedAds, busy, msg, onWatch, discounts, topUp
         <img src={logoArt.url} alt="Lootzy — Foyda sari birga!" className="relative mx-auto -mt-10 w-[64%] max-w-[270px] drop-shadow-lg" width={720} height={501} />
       </div>
       <div className="relative -mt-10 space-y-4 px-4">
-        <button type="button" onClick={vip} className="promo-green flex w-full items-center gap-3 rounded-3xl p-3 text-left">
+        <div role="status" className="promo-green flex w-full items-center gap-3 rounded-3xl p-3 text-left">
           <span className="vip-crown grid h-20 w-20 shrink-0 place-items-center rounded-full"><Crown size={40} strokeWidth={2.4} /></span>
-          <span className="min-w-0 flex-1"><b className="home-title block text-2xl">VIP tizimi</b><span className="text-sm opacity-95">To‘lov 1–3 soatda + har kuni Green key. Faqat bugun!</span></span>
-          <ChevronRight size={28} />
-        </button>
+          <span className="min-w-0 flex-1"><b className="home-title block text-xl leading-tight">VIP tizimi olganlar hisoblanmoqda</b><span className="text-sm opacity-95">VIP tizimingiz qo‘shilmoqda...</span></span>
+          <Loader2 size={26} className="shrink-0 animate-spin" />
+        </div>
         <button type="button" onClick={discounts} className="promo-red flex w-full items-center gap-3 rounded-3xl p-3 text-left">
           <img src={giftArt.url} alt="" className="h-20 w-20 shrink-0 object-contain" />
           <span className="min-w-0 flex-1"><b className="home-title block text-2xl">Chegirmalar</b><span className="text-sm opacity-95">Maxsus chegirmalar va foydali takliflar!</span></span>

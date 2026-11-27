@@ -44,3 +44,7 @@ export function formatSomPlain(som: number) { return `${String(som).replace(/\B(
 export function paymentTimeLeft(startedAt: number, now: number) {
   return Math.max(0, startedAt + PAYMENT_MINUTES * 60_000 - now);
 }
+
+// In-app payments are switched off: no card or timer is shown anywhere, only this notice.
+export const PAYMENTS_ENABLED: boolean = false;
+export const PAYMENTS_OFF_TEXT = "Vaqtincha to‘lov qilish imkonsiz";
