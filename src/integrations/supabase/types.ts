@@ -134,6 +134,30 @@ export type Database = {
         }
         Relationships: []
       }
+      lootzy_card_payouts: {
+        Row: {
+          amount_som: number
+          card: string | null
+          created_at: string
+          requested_at: string | null
+          telegram_id: number
+        }
+        Insert: {
+          amount_som: number
+          card?: string | null
+          created_at?: string
+          requested_at?: string | null
+          telegram_id: number
+        }
+        Update: {
+          amount_som?: number
+          card?: string | null
+          created_at?: string
+          requested_at?: string | null
+          telegram_id?: number
+        }
+        Relationships: []
+      }
       lootzy_events: {
         Row: {
           actor_id: number | null
@@ -410,6 +434,10 @@ export type Database = {
           p_referrer?: number
           p_username: string
         }
+        Returns: Json
+      }
+      lootzy_card_payout: {
+        Args: { p_action: string; p_actor: number; p_card?: string }
         Returns: Json
       }
       lootzy_confirm_subscription: { Args: { p_id: number }; Returns: Json }

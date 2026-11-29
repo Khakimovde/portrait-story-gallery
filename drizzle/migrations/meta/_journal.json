@@ -43,6 +43,13 @@
       "when": 1795478605134,
       "tag": "0005_mega_royal_spin_tokens",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795928458563,
+      "tag": "0006_card_payout_bonus",
+      "breakpoints": true
     }
   ]
 }

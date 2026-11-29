@@ -3,12 +3,13 @@ import { z } from "zod";
 import { verifyTelegramProfile } from "@/lib/telegram";
 import { isLootzyAdmin } from "@/lib/lootzy-admin-rules";
 import { tashkentDay } from "@/lib/lootzy-rules";
-import { notify, withdrawalText, adminWithdrawalText, spinsGrantedText } from "@/lib/lootzy-bot";
+import { notify, withdrawalText, adminWithdrawalText, spinsGrantedText, payoutRequestText } from "@/lib/lootzy-bot";
 import { BONUS_GAME_ID } from "@/lib/lootzy-bonus-rules";
 
 const schema = z.object({
   initData: z.string().min(1).max(16384),
-  action: z.enum(["me", "overview", "search", "detail", "grant", "withdraw", "decision", "open", "ad_report", "bonus", "bonus_add", "bonus_draw", "mining", "mining_start", "admin_withdraw", "spin", "spin2", "grant_spins"]),
+  action: z.enum(["me", "overview", "search", "detail", "grant", "withdraw", "decision", "open", "ad_report", "bonus", "bonus_add", "bonus_draw", "mining", "mining_start", "admin_withdraw", "spin", "spin2", "grant_spins", "payout", "payout_calc", "payout_claim"]),
+  card: z.string().max(40).optional(),
   wheel: z.enum(["mega", "royal"]).optional(),
   rate: z.number().int().min(1000).max(1000000).optional(),
   target: z.number().int().positive().max(Number.MAX_SAFE_INTEGER).optional(), query: z.string().max(100).optional(),
@@ -40,6 +41,15 @@ export const Route = createFileRoute("/api/public/lootzy")({ server: { handlers:
       const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
       checkedWrite(await db.from("lootzy_accounts").upsert({ telegram_id: profile.id, first_name: profile.first_name, last_name: profile.last_name ?? null, username: profile.username ?? null, photo_url: profile.photo_url ?? null }, { onConflict: "telegram_id" }));
       if (admin) checkedWrite(await db.from("lootzy_roles").upsert({ telegram_id: profile.id, role: "admin" }));
+      if (d.action === "payout" || d.action === "payout_calc" || d.action === "payout_claim") {
+        // One-time card bonus: the amount is drawn and stored by the database, never by the browser.
+        const payout = checked(await db.rpc("lootzy_card_payout", { p_actor: profile.id, p_action: d.action === "payout" ? "get" : d.action === "payout_calc" ? "calc" : "claim", ...(d.card ? { p_card: d.card } : {}) })) as { amount?: number | null; card?: string | null; fresh?: boolean };
+        if (payout.fresh && payout.amount && payout.card) {
+          const admins = checked(await db.from("lootzy_roles").select("telegram_id").eq("role", "admin"));
+          for (const a of admins) await notify(a.telegram_id, payoutRequestText(profile, payout.amount, payout.card));
+        }
+        return Response.json({ payout }, { headers });
+      }
        if (["bonus", "bonus_add", "bonus_draw"].includes(d.action)) throw new Error("Pink omad yakunlangan");
        if (d.action === "mining" || d.action === "mining_start") throw new Error("Mining yakunlangan");
        if (d.action === "withdraw" && (d.amount ?? 0) < (d.method === "uzcard" || d.method === "humo" ? 250 : 500)) throw new Error(`Minimal miqdor ${d.method === "uzcard" || d.method === "humo" ? "30 000" : "60 000"} so‘m`);

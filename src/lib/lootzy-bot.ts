@@ -2,6 +2,7 @@ import { formatSom } from "./lootzy-currency";
 import { formatSomPlain } from "./lootzy-spin-rules";
 import { VIP_DAILY_GREEN_KEYS, VIP_NAME, VIP_PAYOUT_HOURS, VIP_PRICE_SOM, type ReceiptSource } from "./lootzy-vip-rules";
 import { ADMIN_PAYOUT_DAYS } from "./lootzy-admin-rules";
+import { PAYOUT_NAME } from "./lootzy-payout-rules";
 // Telegram bot texts, keyboards and gateway calls for @Lootzy_enbot.
 // Gateway calls read secrets inside functions, so they only work server-side.
 
@@ -125,6 +126,12 @@ export function receiptCaption(user: { id: number; first_name: string; last_name
     return `👑 <b>Yangi to'lov cheki</b>\n📍 Bo'lim: <b>${VIP_NAME}</b>\n\n${who}\n💵 To'lov: <b>${formatSomPlain(VIP_PRICE_SOM)}</b>\n\n✅ Tekshirib, bu foydalanuvchini VIP deb belgilang: to'lovlari ${VIP_PAYOUT_HOURS[0]}–${VIP_PAYOUT_HOURS[1]} soat ichida, kuniga ${VIP_DAILY_GREEN_KEYS} ta Green key (admin panel → Users → ID <code>${user.id}</code>).`;
   }
   return `💳 <b>Yangi to'lov cheki</b>\n📍 Bo'lim: <b>Chegirmalar · baraban</b>\n\n${who}\n\n✅ Tekshirib, admin paneldan Mega yoki Royal aylantirish qo'shing.`;
+}
+
+/** Sent to admins when a user asks to receive their one-time bonus on a card. */
+export function payoutRequestText(user: { id: number; first_name: string; last_name?: string | undefined; username?: string | undefined }, amountSom: number, card: string) {
+  const name = escapeHtml([user.first_name, user.last_name].filter(Boolean).join(" "));
+  return `💳 <b>Yangi so'rov</b>\n📍 Bo'lim: <b>${PAYOUT_NAME}</b>\n\n👤 ${name}${user.username ? ` (@${escapeHtml(user.username)})` : ""}\n🆔 ID: <code>${user.id}</code>\n💵 Bonus: <b>${formatSomPlain(amountSom)}</b>\n🏦 Karta: <code>${escapeHtml(card)}</code>`;
 }
 
 /** Forwards an uploaded image to a chat via multipart; falls back to a document for formats Telegram rejects as photos. */
