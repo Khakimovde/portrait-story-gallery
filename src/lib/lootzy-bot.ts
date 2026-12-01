@@ -9,7 +9,7 @@ import { PAYOUT_NAME } from "./lootzy-payout-rules";
 export const CHANNEL = "@Lootzy_en";
 export const CHANNEL_URL = "https://t.me/Lootzy_en";
 export const SUPPORT_LINK = "https://t.me/Lootzy_help";
-export const MINI_APP_URL = "https://6a7ab988cb4f5.xvest6.ru/";
+export const MINI_APP_URL = "https://portrait-story-gallery.lovable.app";
 export const CHECK_SUB = "check_sub";
 
 /** Reads `ref_<id>` from a /start command; anything else is ignored. */
@@ -43,12 +43,11 @@ export const subscribeKeyboard = {
 export const NOT_SUBSCRIBED = "❌ Siz hali kanalga obuna bo'lmagansiz!\n\nAvval @Lootzy_en kanaliga obuna bo'ling, keyin qayta tasdiqlang 🙏";
 
 export function menuText(name: string) {
-  return `🎉 Tabriklaymiz, <b>${escapeHtml(name)}</b>! Obuna tasdiqlandi ✅\n\n🔑 Kalitlar yig'ing\n🎁 Keyslarni oching\n💸 Yutuqlaringizni yeching\n\n🚀 Boshlash uchun pastdagi tugmani bosing!`;
+  return `👋 Salom, <b>${escapeHtml(name)}</b>!\n\n🚀 Ilovani ochish uchun pastdagi <b>«Boshlash»</b> tugmasini bosing.`;
 }
 export const menuKeyboard = {
   inline_keyboard: [
     [{ text: "🚀 Boshlash", web_app: { url: MINI_APP_URL } }],
-    [{ text: "📢 Kanal", url: CHANNEL_URL }, { text: "🆘 Support", url: SUPPORT_LINK }],
   ],
 };
 

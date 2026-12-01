@@ -23,12 +23,11 @@ describe("bot keyboards", () => {
     expect(subscribeKeyboard.inline_keyboard[0]?.[0]).toMatchObject({ url: "https://t.me/Lootzy_en" });
     expect(subscribeKeyboard.inline_keyboard[1]?.[0]).toMatchObject({ callback_data: "check_sub" });
   });
-  it("main menu: Boshlash mini app, then Kanal + Support, no To'lovlar kanali button", () => {
+  it("Start opens this project's published mini app with no other actions", () => {
     const rows = menuKeyboard.inline_keyboard;
-    expect(rows[0]?.[0]).toMatchObject({ web_app: { url: "https://6a7ab988cb4f5.xvest6.ru/" } });
-    expect(rows[1]?.map(b => "url" in b ? b.url : "")).toEqual(["https://t.me/Lootzy_en", "https://t.me/Lootzy_help"]);
-    expect(rows).toHaveLength(2);
-    expect(JSON.stringify(rows)).not.toContain("Lootzy_Paid");
+    expect(rows[0]?.[0]).toMatchObject({ web_app: { url: "https://portrait-story-gallery.lovable.app" } });
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toHaveLength(1);
   });
 });
 

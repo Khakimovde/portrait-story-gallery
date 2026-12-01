@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import {
   CHECK_SUB, NOT_SUBSCRIBED, isChannelMember, menuKeyboard, menuText, notify, parseStartReferrer,
-  referralConfirmedText, sendMessage, subscribeKeyboard, subscribeText, telegramCall, webhookSecret,
+  referralConfirmedText, sendMessage, telegramCall, webhookSecret,
 } from "@/lib/lootzy-bot";
 
 const user = z.object({ id: z.number().int().positive(), is_bot: z.boolean().optional(), first_name: z.string().max(256), last_name: z.string().max(256).optional(), username: z.string().max(256).optional() });
@@ -44,11 +44,12 @@ export const Route = createFileRoute("/api/public/telegram/webhook")({ server: {
         const referrer = parseStartReferrer(message.text);
         const { error } = await db.rpc("lootzy_bot_start", { p_id: from.id, p_first: from.first_name, p_last: from.last_name ?? "", p_username: from.username ?? "", ...(referrer ? { p_referrer: referrer } : {}) });
         if (error) throw new Error(error.message);
-        if (await isChannelMember(from.id)) {
-          await confirm(from.id);
-          await sendMessage(message.chat.id, menuText(from.first_name), menuKeyboard);
-        } else {
-          await sendMessage(message.chat.id, subscribeText(from.first_name), subscribeKeyboard);
+        await sendMessage(message.chat.id, menuText(from.first_name), menuKeyboard);
+        // Membership still verifies referral rewards, but never gates the Start button.
+        try {
+          if (await isChannelMember(from.id)) await confirm(from.id);
+        } catch (error) {
+          console.error("Telegram referral verification failed", error instanceof Error ? error.message : error);
         }
       } else if (query?.data === CHECK_SUB) {
         if (await isChannelMember(query.from.id)) {
