@@ -28,8 +28,14 @@ import { dollarsSom, formatSom, somToCents } from "@/lib/lootzy-currency";
 import { CASES, EMPTY_KEYS, BOT_USERNAME, SUPPORT_URL, referralLink, adsToday, ADS_PER_KEY, MAX_DAILY_ADS, MAX_DAILY_KEYS, type Color, type AdDay, CASE_RANGES, rollReward, WITHDRAW_METHODS, PAYOUT_DAYS } from "@/lib/lootzy-rules";
 import { showNextAd, preloadAds } from "@/lib/ads";
 import { loadTelegramSdk, verifyTelegramProfile, type TelegramProfile } from "@/lib/telegram";
+import UpdateOnly from "./update-only";
 
 export default function App() {
+  return <UpdateOnly />;
+}
+
+// Kept intact so the full application can be restored after the update period.
+export function LootzyMainApp() {
   const [profile, setProfile] = useState<TelegramProfile>();
   const [initData, setInitData] = useState("");
   const [status, setStatus] = useState("Telegram tekshirilmoqda...");

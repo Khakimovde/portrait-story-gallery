@@ -3,10 +3,10 @@ import App from "@/components/lootzy/app";
 
 export const Route = createFileRoute("/")({
   head: () => ({ meta: [
-    { title: "Lootzy — Telegram Mini App" },
-    { name: "description", content: "Lootzy: Telegram orqali kiring, red, purple, green va pink sandiqlarni ko‘ring." },
-    { property: "og:title", content: "Lootzy — Telegram Mini App" },
-    { property: "og:description", content: "Telegramdagi Lootzy: reklama va referal kalitlari, to‘rtta sandiq." },
+    { title: "Lootzy — Ilova yangilanmoqda" },
+    { name: "description", content: "Lootzy ilovasi yangilanmoqda." },
+    { property: "og:title", content: "Lootzy — Ilova yangilanmoqda" },
+    { property: "og:description", content: "Lootzy ilovasi yangilanmoqda." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary_large_image" },
   ] }),

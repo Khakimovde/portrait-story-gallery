@@ -71,3 +71,6 @@
 # VIP notice and payments off
 - [x] Home VIP button replaced by a non-clickable notice: "VIP tizimi olganlar hisoblanmoqda — VIP tizimingiz qo'shilmoqda".
 - [x] In-app payment switched off everywhere: no card or 20-minute timer; "To'lov qilish" shows "Vaqtincha to'lov qilish imkonsiz". lootzy-dist-v12.zip built.
+
+# Temporary update-only screen
+- [x] Show only the supplied “Ilova yangilanmoqda” artwork with a gentle animated sway; no Telegram gate, navigation, buttons or other sections until the user asks to restore them. Verified on a 411×708 viewport with no runtime errors; 111 tests passed.
